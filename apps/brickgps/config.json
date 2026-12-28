@@ -1,0 +1,5 @@
+{
+    "label": "BrickGPS",
+    "icon": "icon.png",
+    "launch": "launch.sh"
+}

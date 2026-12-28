@@ -13,9 +13,9 @@
     "brickhub.log"
    ],
    "notes": "1.5.5: BrickESP 0.1.0 in the catalog (35 apps), chip+Wi-Fi icon. 1.5.2: D-pad hat mode (ABS_HAT0X/Y -1/0/1) handled alongside ABS_X/Y. 1.5.1: cached app list and icons, redraw only on change, input poll blocks instead of spinning (was 98% CPU, D-pad felt dead). 1.5: app icons. Only BrickHub shows in Ports.",
-   "url": "https://raw.githubusercontent.com/kawaczek/BrickHub/main/packages/brickhub-1.5.5.zip",
-   "size": 27749,
-   "sha256": "fe3c140ec0da2acdb14cbeda7c7b0c87f632644f67057fc9d5c8239d05bdaeee"
+   "url": "https://github.com/kawaczek/BrickHub/releases/download/v1.5.5/brickhub-1.5.5.zip",
+   "size": 88475,
+   "sha256": "b29628e9a9d10eddefd2b75d4d9c4c210a633d97a45f76d24e85e8edf40fe74f"
   },
   {
    "id": "brickled",
@@ -30,9 +30,9 @@
     "presets.json"
    ],
    "notes": "FN side switch still wins: silence = LEDs off plus mute.",
-   "url": "https://raw.githubusercontent.com/kawaczek/BrickHub/main/packages/brickled-1.0.1.zip",
-   "size": 26419,
-   "sha256": "7c290eb82ed4347487ea69008c0ba3857b4ecf2841f02affad235b872522e55e"
+   "url": "https://github.com/kawaczek/BrickHub/releases/download/v1.5.5/brickled-1.0.1.zip",
+   "size": 74211,
+   "sha256": "112c7cf59b5b7ff13814f3085f78ae1e0419a621bc9d0194a8823a6bb7e5fa4f"
   },
   {
    "id": "bricksdr",
@@ -52,9 +52,9 @@
     "maps"
    ],
    "notes": "Offline map tiles (34 MB) are not in the package; contacts/channels stay on the device.",
-   "url": "https://raw.githubusercontent.com/kawaczek/BrickHub/main/packages/bricksdr-1.0.0.zip",
-   "size": 1180526,
-   "sha256": "bff2510a7536d9ddb69732f8bb29169213109017885acad73be19e447d94efff"
+   "url": "https://github.com/kawaczek/BrickHub/releases/download/v1.5.5/bricksdr-1.0.0.zip",
+   "size": 3004047,
+   "sha256": "d696134cf65c4ad8de0e99533d9e1dbaaf6b604e8eb6ed9ac4ba2b5cbbe3bcce"
   },
   {
    "id": "brickrf",
@@ -69,9 +69,9 @@
     "saved"
    ],
    "notes": "0.5.0: mega-app stage 1 look+animations - vector icon tiles with breathing selection, board/CC1101 status in header, Read RSSI bar + fresh-frame flash + radar, Analyzer live bars + peak hold + waterfall history + strongest marker, Send wave animation with repeat counter, optional confirmation beep in Settings (off default), screen fade transitions; animations throttled ~10fps, decode throttle kept. 0.4.4: Flipper-style rich signal screen (protocol/bits/freq/preset, Key, Yek bit-reversed, Sn/Btn, Te, GT Te*N, repeats, RSSI, last seen) with action tiles below; richer Read rows. 0.4.3: signals saved from Read are visible in Saved/Send again - the Princeton/EV1527 slash no longer creates a hidden captures/princeton/ subdir (safe filenames everywhere, startup migration flattens subdirs and rescues old-dir orphans, Saved/Send list recursively). 0.4.2: captures live outside the app dir (.brickhub/data) so Store updates never delete saved .sub files. 0.4.1: nRF24 removed from UI (menu/Help/status), dormant in firmware. 0.4.0: Read is a selectable signal list (one best protocol per frame, Princeton wins over CAME/SMC shadows), signal screen with Send/Save/Edit code/RAW/Delete tiles, hex editor, rolling display-only. 0.3.6: decode throttled to 4x/s, buffer capped 2000, shared decode results (0.3.5 hang fix). 0.3.5: static decoder library (CAME/Nice/Linear/HT12X/SMC5326/GateTX/Doitrand/PT2262, rolling recognition read-only). 0.3.4: Princeton/EV1527 decoder fixed (sync after bits, repeats), noise filter, AM270 default. 0.3.3: Read/RAW/Sensors auto-start listening like Flipper Sub-GHz Read (A pause/resume, start retry). 0.3.2: USB reconnect no longer fights over CDC interfaces (Errno 16/5), D-pad hat fix, lower CPU. 0.3.1: dedicated Send screen (transmit saved .sub x3, TX status). 0.3: Flipper-style screens, presets AM650/AM270/FM476/FM238, rtl_433 sensors, timing tuner, add manually. Simulator without the board.",
-   "url": "https://raw.githubusercontent.com/kawaczek/BrickHub/main/packages/brickrf-0.5.0.zip",
-   "size": 108236,
-   "sha256": "76eb6a36c3d0fbd6dddfd3e45e1671fb209b1c555196c99a2137139a2c6a8efe"
+   "url": "https://github.com/kawaczek/BrickHub/releases/download/v1.5.5/brickrf-0.5.0.zip",
+   "size": 389478,
+   "sha256": "545094b4a8d15732a06d16990b935ffcc04c9221dc24fe8fd7df5d062228b6bb"
   },
   {
    "id": "brickcsi",
@@ -85,9 +85,9 @@
     "settings.json"
    ],
    "notes": "0.1.0: Start/Stop CSI only on demand, live motion graph + PRESENT/CLEAR, Settings with SSID scan, on-screen keyboard, channel/ping/threshold; password in settings.json chmod 600 on device only. Needs board firmware 0.3.0; simulator otherwise.",
-   "url": "https://raw.githubusercontent.com/kawaczek/BrickHub/main/packages/brickcsi-0.1.0.zip",
-   "size": 86909,
-   "sha256": "d6284f962fcbff718d51d0be08e41a51aa114a8d186d7e02ae13649dde8f4135"
+   "url": "https://github.com/kawaczek/BrickHub/releases/download/v1.5.5/brickcsi-0.1.0.zip",
+   "size": 310295,
+   "sha256": "cbf2df579dfac4895d24e7b3bbd7264047bb0d2644cf7d2f9d1453d149206f4e"
   },
   {
    "id": "brickesp",
@@ -101,9 +101,9 @@
     "settings.json"
    ],
    "notes": "0.1.0: BLE/Wi-Fi scan with channel load chart, board LED presets/modes, temperature stream, OTA update (two-step confirm), ESP-NOW chat; everything only on explicit Start. OTA password in settings.json chmod 600 on device only. Needs board firmware 0.4.0; labeled SIMULATOR otherwise. Board LED pin GPIO48 not yet verified on hardware.",
-   "url": "https://raw.githubusercontent.com/kawaczek/BrickHub/main/packages/brickesp-0.1.0.zip",
-   "size": 98833,
-   "sha256": "2b6d7c2bd145a483a3a564beeccb52d3b0009c3f4c5d412c132cc33c80eb17d8"
+   "url": "https://github.com/kawaczek/BrickHub/releases/download/v1.5.5/brickesp-0.1.0.zip",
+   "size": 360234,
+   "sha256": "22f606b229330416b4f755fb751c7ee46b7cd2ec2f459cc6fc9ef8e9b37745f8"
   },
   {
    "id": "brickmesh",
@@ -123,9 +123,9 @@
     "firmware"
    ],
    "notes": "Code only: the big lib/, firmware/ and tiles/ folders stay on the device (keep list) and are not in the package.",
-   "url": "https://raw.githubusercontent.com/kawaczek/BrickHub/main/packages/brickmesh-1.0.0.zip",
-   "size": 115903,
-   "sha256": "fb6ea2a36047cc2ed85e48ee151001e9f06785ee0c1235309aef258339926b0a"
+   "url": "https://github.com/kawaczek/BrickHub/releases/download/v1.5.5/brickmesh-1.0.0.zip",
+   "size": 357901,
+   "sha256": "e6b99dd7c1b4fffc458ec8f89ebab41592fe6b0fbd9c4dcd93067d31fdfc96b6"
   },
   {
    "id": "brickarchive",
@@ -140,9 +140,9 @@
     "brickarchive.log"
    ],
    "notes": "2.1: list scrolling fixed (highlight always visible), every result shows system, source, size and roms/<system>; Y opens details with year and description.",
-   "url": "https://raw.githubusercontent.com/kawaczek/BrickHub/main/packages/brickarchive-2.2.0.zip",
-   "size": 40392,
-   "sha256": "9d395299d89d6d19ce861c19d31136da094caad4eda51951224da14a590dae2f"
+   "url": "https://github.com/kawaczek/BrickHub/releases/download/v1.5.5/brickarchive-2.2.0.zip",
+   "size": 125482,
+   "sha256": "147b5aba8da1b2c72e8908ff8f97dee59332c2ed91055a8b9cf5e66c0064fab3"
   },
   {
    "id": "brickgps",
@@ -158,9 +158,9 @@
     "brickgps.log"
    ],
    "notes": "Needs a u-blox USB GPS; tracks and map tiles stay on the device. Exit is SELECT+START (or hold MENU 2 s).",
-   "url": "https://raw.githubusercontent.com/kawaczek/BrickHub/main/packages/brickgps-1.1.0.zip",
-   "size": 12088,
-   "sha256": "aec0de327ca36410f8dca10fc188c30cdd3b4f986680bc8f0cb395a36e45e70a"
+   "url": "https://github.com/kawaczek/BrickHub/releases/download/v1.5.5/brickgps-1.1.0.zip",
+   "size": 43058,
+   "sha256": "fd19d35aec7b8e956b034dc8c5f8cb7610e25d3c1eb54bb77d0f008197f95fff"
   },
   {
    "id": "brickclock",
@@ -176,9 +176,9 @@
     "brickclock.log"
    ],
    "notes": "1.2.1: departures start from the next future course; past courses dropped, after-midnight courses sorted as tomorrow (was: morning courses shown first). 1.3: full audit - real data only, no fake/simulated values, honest source and connection status, real battery/WiFi in header. 1.2: data-source info + visible connection indicator; BrickClock stop picker with favorites/search. 1.1: readable fonts (16-32 px), layouts rebuilt. Former BrickDeck module, now its own app. Tile menu, MENU back to tiles, exit SELECT+START (or hold MENU 2 s).",
-   "url": "https://raw.githubusercontent.com/kawaczek/BrickHub/main/packages/brickclock-1.3.0.zip",
-   "size": 61026,
-   "sha256": "833c8315a9b0c12b699f8c5e2ef786c75d5a6445d0906e95ac3043a8fa0d98a8"
+   "url": "https://github.com/kawaczek/BrickHub/releases/download/v1.5.5/brickclock-1.3.0.zip",
+   "size": 174157,
+   "sha256": "1d81b4c73a035679ea40e67e936175a2bef27644379d7df0441a08ad1f8607f9"
   },
   {
    "id": "bricktransit",
@@ -193,9 +193,9 @@
     "bricktransit.log"
    ],
    "notes": "1.2.1: rebuilt with the BrickClock departure-order fix. 1.3: full audit - real data only, no fake/simulated values, honest source and connection status, real battery/WiFi in header. 1.2: data-source info + visible connection indicator; BrickClock stop picker with favorites/search. 1.1: readable fonts (16-32 px), layouts rebuilt. Former BrickDeck module, now its own app. Tile menu, MENU back to tiles, exit SELECT+START (or hold MENU 2 s).",
-   "url": "https://raw.githubusercontent.com/kawaczek/BrickHub/main/packages/bricktransit-1.3.0.zip",
-   "size": 56406,
-   "sha256": "bca66b4cfaeb8ef80483c91151d2a876b420e0d315078ee722658e0ae12a822e"
+   "url": "https://github.com/kawaczek/BrickHub/releases/download/v1.5.5/bricktransit-1.3.0.zip",
+   "size": 157445,
+   "sha256": "941d164f6351e0fcb2e86d0807f609c709f41fcce3ceb4b8ac6b6093363348c0"
   },
   {
    "id": "brickrain",
@@ -209,9 +209,9 @@
     "brickrain.log"
    ],
    "notes": "1.3: full audit - real data only, no fake/simulated values, honest source and connection status, real battery/WiFi in header. 1.2: data-source info + visible connection indicator; BrickClock stop picker with favorites/search. 1.1: readable fonts (16-32 px), layouts rebuilt. Former BrickDeck module, now its own app. Tile menu, MENU back to tiles, exit SELECT+START (or hold MENU 2 s).",
-   "url": "https://raw.githubusercontent.com/kawaczek/BrickHub/main/packages/brickrain-1.3.0.zip",
-   "size": 61097,
-   "sha256": "c033151dc7349786e714e595b116a669eb4e23322925f85c97d974b82dadf1ac"
+   "url": "https://github.com/kawaczek/BrickHub/releases/download/v1.5.5/brickrain-1.3.0.zip",
+   "size": 175391,
+   "sha256": "5666f1c973c39be6f9630503909fe15bb09bcfd50127f10a5af4a930d4a3614f"
   },
   {
    "id": "brickair",
@@ -225,9 +225,9 @@
     "brickair.log"
    ],
    "notes": "1.3: full audit - real data only, no fake/simulated values, honest source and connection status, real battery/WiFi in header. 1.2: data-source info + visible connection indicator; BrickClock stop picker with favorites/search. 1.1: readable fonts (16-32 px), layouts rebuilt. Former BrickDeck module, now its own app. Tile menu, MENU back to tiles, exit SELECT+START (or hold MENU 2 s).",
-   "url": "https://raw.githubusercontent.com/kawaczek/BrickHub/main/packages/brickair-1.3.0.zip",
-   "size": 69344,
-   "sha256": "89846c58bdf58945bbeb9644a1cb44526c456a65848454b8be7336a19020aaa0"
+   "url": "https://github.com/kawaczek/BrickHub/releases/download/v1.5.5/brickair-1.3.0.zip",
+   "size": 212770,
+   "sha256": "6635bb6e87d0f7820af54ba07bea0a225b6a4427d51b2260f7c05c0a158d38c6"
   },
   {
    "id": "brickmarine",
@@ -241,9 +241,9 @@
     "brickmarine.log"
    ],
    "notes": "1.3: full audit - real data only, no fake/simulated values, honest source and connection status, real battery/WiFi in header. 1.2: data-source info + visible connection indicator; BrickClock stop picker with favorites/search. 1.1: readable fonts (16-32 px), layouts rebuilt. Former BrickDeck module, now its own app. Tile menu, MENU back to tiles, exit SELECT+START (or hold MENU 2 s).",
-   "url": "https://raw.githubusercontent.com/kawaczek/BrickHub/main/packages/brickmarine-1.3.0.zip",
-   "size": 55719,
-   "sha256": "14a8a0180c6298b643a008902cb29c83ef47d465a893a7e0356fb45cedde64c1"
+   "url": "https://github.com/kawaczek/BrickHub/releases/download/v1.5.5/brickmarine-1.3.0.zip",
+   "size": 155725,
+   "sha256": "cc675366194587fcd490c23836144e05fe20f170eb353a529e72d554f5d72df9"
   },
   {
    "id": "brickblitz",
@@ -257,9 +257,9 @@
     "brickblitz.log"
    ],
    "notes": "1.3: full audit - real data only, no fake/simulated values, honest source and connection status, real battery/WiFi in header. 1.2: data-source info + visible connection indicator; BrickClock stop picker with favorites/search. 1.1: readable fonts (16-32 px), layouts rebuilt. Former BrickDeck module, now its own app. Tile menu, MENU back to tiles, exit SELECT+START (or hold MENU 2 s).",
-   "url": "https://raw.githubusercontent.com/kawaczek/BrickHub/main/packages/brickblitz-1.3.0.zip",
-   "size": 55533,
-   "sha256": "8b18e89c5cadbff45a945a88358bd1a20180baaafc7a3f0b120fcdadb8824e68"
+   "url": "https://github.com/kawaczek/BrickHub/releases/download/v1.5.5/brickblitz-1.3.0.zip",
+   "size": 154212,
+   "sha256": "b23c0f82968fd3a73796479e3aad852eee76eea0d3254698b4d159302862e8a9"
   },
   {
    "id": "bricksky",
@@ -273,9 +273,9 @@
     "bricksky.log"
    ],
    "notes": "1.3: full audit - real data only, no fake/simulated values, honest source and connection status, real battery/WiFi in header. 1.2: data-source info + visible connection indicator; BrickClock stop picker with favorites/search. 1.1: readable fonts (16-32 px), layouts rebuilt. Former BrickDeck module, now its own app. Tile menu, MENU back to tiles, exit SELECT+START (or hold MENU 2 s).",
-   "url": "https://raw.githubusercontent.com/kawaczek/BrickHub/main/packages/bricksky-1.3.0.zip",
-   "size": 55624,
-   "sha256": "c53c80d50241f55e98da140077573109edc3a17f3c6215cb396f3b80d1fdfcc0"
+   "url": "https://github.com/kawaczek/BrickHub/releases/download/v1.5.5/bricksky-1.3.0.zip",
+   "size": 153667,
+   "sha256": "d44be24de61ff42231b2605d01945a8e05210f72b2fd57a207023e60431c1d96"
   },
   {
    "id": "brickspace",
@@ -289,9 +289,9 @@
     "brickspace.log"
    ],
    "notes": "1.3: full audit - real data only, no fake/simulated values, honest source and connection status, real battery/WiFi in header. 1.2: data-source info + visible connection indicator; BrickClock stop picker with favorites/search. 1.1: readable fonts (16-32 px), layouts rebuilt. Former BrickDeck module, now its own app. Tile menu, MENU back to tiles, exit SELECT+START (or hold MENU 2 s).",
-   "url": "https://raw.githubusercontent.com/kawaczek/BrickHub/main/packages/brickspace-1.3.0.zip",
-   "size": 55737,
-   "sha256": "ccdd44f15bb68ffa8d2a721bcf0349f21f4e24ad79cf21430a4f076d037da3b1"
+   "url": "https://github.com/kawaczek/BrickHub/releases/download/v1.5.5/brickspace-1.3.0.zip",
+   "size": 154055,
+   "sha256": "981226a80eeb01b210780d7a601cd49da90f369689dbd95e34910f05f06dc9b8"
   },
   {
    "id": "brickcrypto",
@@ -305,9 +305,9 @@
     "brickcrypto.log"
    ],
    "notes": "1.3: full audit - real data only, no fake/simulated values, honest source and connection status, real battery/WiFi in header. 1.2: data-source info + visible connection indicator; BrickClock stop picker with favorites/search. 1.1: readable fonts (16-32 px), layouts rebuilt. Former BrickDeck module, now its own app. Tile menu, MENU back to tiles, exit SELECT+START (or hold MENU 2 s).",
-   "url": "https://raw.githubusercontent.com/kawaczek/BrickHub/main/packages/brickcrypto-1.3.0.zip",
-   "size": 55623,
-   "sha256": "56423fc429b50e366ed530d284848889cafad7688e0bc8670c9312fa8971e410"
+   "url": "https://github.com/kawaczek/BrickHub/releases/download/v1.5.5/brickcrypto-1.3.0.zip",
+   "size": 153236,
+   "sha256": "2563291468e1a289793a717f34e4a0b432c2ffdd318355bee9c0d7925f533414"
   },
   {
    "id": "brickseismo",
@@ -321,9 +321,9 @@
     "brickseismo.log"
    ],
    "notes": "1.3: full audit - real data only, no fake/simulated values, honest source and connection status, real battery/WiFi in header. 1.2: data-source info + visible connection indicator; BrickClock stop picker with favorites/search. 1.1: readable fonts (16-32 px), layouts rebuilt. Former BrickDeck module, now its own app. Tile menu, MENU back to tiles, exit SELECT+START (or hold MENU 2 s).",
-   "url": "https://raw.githubusercontent.com/kawaczek/BrickHub/main/packages/brickseismo-1.3.0.zip",
-   "size": 54171,
-   "sha256": "03440ff901c84b49b3fa6016c6d1e2546047a4978a4ba8942cc64f8ef86a0bb6"
+   "url": "https://github.com/kawaczek/BrickHub/releases/download/v1.5.5/brickseismo-1.3.0.zip",
+   "size": 149963,
+   "sha256": "1396c751e31f1c573fb953aab9d12b9a3aa11e338e3771fac23202fdd6385ce7"
   },
   {
    "id": "bricksurvival",
@@ -338,9 +338,9 @@
     "bricksurvival.log"
    ],
    "notes": "1.3: full audit - real data only, no fake/simulated values, honest source and connection status, real battery/WiFi in header. 1.2: data-source info + visible connection indicator; BrickClock stop picker with favorites/search. 1.1: readable fonts (16-32 px), layouts rebuilt. Former BrickDeck module, now its own app. Tile menu, MENU back to tiles, exit SELECT+START (or hold MENU 2 s).",
-   "url": "https://raw.githubusercontent.com/kawaczek/BrickHub/main/packages/bricksurvival-1.3.0.zip",
-   "size": 94426,
-   "sha256": "409baba80d7a1a67b6baddb127137efb8ef01fc87d8aa8a11c36d0e7f1e369e2"
+   "url": "https://github.com/kawaczek/BrickHub/releases/download/v1.5.5/bricksurvival-1.3.0.zip",
+   "size": 189539,
+   "sha256": "8dafda009abe91e1bc2962f655dfea6b5c65ea75a456919aab98f908bc054357"
   },
   {
    "id": "brickflipper",
@@ -354,9 +354,9 @@
     "brickflipper.log"
    ],
    "notes": "1.3: full audit - real data only, no fake/simulated values, honest source and connection status, real battery/WiFi in header. 1.2: data-source info + visible connection indicator; BrickClock stop picker with favorites/search. 1.1: readable fonts (16-32 px), layouts rebuilt. Former BrickDeck module, now its own app. Tile menu, MENU back to tiles, exit SELECT+START (or hold MENU 2 s).",
-   "url": "https://raw.githubusercontent.com/kawaczek/BrickHub/main/packages/brickflipper-1.3.0.zip",
-   "size": 54775,
-   "sha256": "1fdb4bf0b6facdacae10d8d2ad646c9a241d8a3eb2732508c9c82851f24ae0e7"
+   "url": "https://github.com/kawaczek/BrickHub/releases/download/v1.5.5/brickflipper-1.3.0.zip",
+   "size": 151890,
+   "sha256": "21ffc02c4626515176e9b3f2ce18b1a0763ce26bdf4f2a53f8512d63b41eb0d3"
   },
   {
    "id": "brickpwngotchi",
@@ -370,9 +370,9 @@
     "brickpwngotchi.log"
    ],
    "notes": "1.3: full audit - real data only, no fake/simulated values, honest source and connection status, real battery/WiFi in header. 1.2: data-source info + visible connection indicator; BrickClock stop picker with favorites/search. 1.1: readable fonts (16-32 px), layouts rebuilt. Former BrickDeck module, now its own app. Tile menu, MENU back to tiles, exit SELECT+START (or hold MENU 2 s).",
-   "url": "https://raw.githubusercontent.com/kawaczek/BrickHub/main/packages/brickpwngotchi-1.3.0.zip",
-   "size": 52805,
-   "sha256": "f3c68938b4db630a163c2dcaf058df13383f36fbf0cf0f0109d4afdf5b98348c"
+   "url": "https://github.com/kawaczek/BrickHub/releases/download/v1.5.5/brickpwngotchi-1.3.0.zip",
+   "size": 143433,
+   "sha256": "81d5f9c5a0cd84ce5befcf7d83651d902e6bb93fbd56419c111000b37147042b"
   },
   {
    "id": "brickradio",
@@ -386,9 +386,9 @@
     "brickradio.log"
    ],
    "notes": "1.3: full audit - real data only, no fake/simulated values, honest source and connection status, real battery/WiFi in header. 1.2: data-source info + visible connection indicator; BrickClock stop picker with favorites/search. 1.1: readable fonts (16-32 px), layouts rebuilt. Former BrickDeck module, now its own app. Tile menu, MENU back to tiles, exit SELECT+START (or hold MENU 2 s).",
-   "url": "https://raw.githubusercontent.com/kawaczek/BrickHub/main/packages/brickradio-1.3.0.zip",
-   "size": 55379,
-   "sha256": "faf1ab09855ce0bc5ff3dd165f53e5b313daa397e31d133c0d3697281447f3ee"
+   "url": "https://github.com/kawaczek/BrickHub/releases/download/v1.5.5/brickradio-1.3.0.zip",
+   "size": 153617,
+   "sha256": "2c52e9046d91f2bb61e968226c5b145870ef3f91ab73e787542468217ce8d56c"
   },
   {
    "id": "bricknetscan",
@@ -402,9 +402,9 @@
     "bricknetscan.log"
    ],
    "notes": "1.3: full audit - real data only, no fake/simulated values, honest source and connection status, real battery/WiFi in header. 1.2: data-source info + visible connection indicator; BrickClock stop picker with favorites/search. 1.1: readable fonts (16-32 px), layouts rebuilt. Former BrickDeck module, now its own app. Tile menu, MENU back to tiles, exit SELECT+START (or hold MENU 2 s).",
-   "url": "https://raw.githubusercontent.com/kawaczek/BrickHub/main/packages/bricknetscan-1.3.0.zip",
-   "size": 56111,
-   "sha256": "f4a85939aebc7cc9a9041ae1e32d648ca5c32d6c41c2e04ba779c8b2d93e2680"
+   "url": "https://github.com/kawaczek/BrickHub/releases/download/v1.5.5/bricknetscan-1.3.0.zip",
+   "size": 158546,
+   "sha256": "34e909288a63b3b81dcc472231a47ef855792a2b98cbff617f3f887139ddf628"
   },
   {
    "id": "brickradar",
@@ -418,9 +418,9 @@
     "brickradar.log"
    ],
    "notes": "1.3: full audit - real data only, no fake/simulated values, honest source and connection status, real battery/WiFi in header. 1.2: data-source info + visible connection indicator; BrickClock stop picker with favorites/search. 1.1: readable fonts (16-32 px), layouts rebuilt. Former BrickDeck module, now its own app. Tile menu, MENU back to tiles, exit SELECT+START (or hold MENU 2 s).",
-   "url": "https://raw.githubusercontent.com/kawaczek/BrickHub/main/packages/brickradar-1.3.0.zip",
-   "size": 53342,
-   "sha256": "4911e063f829f7172f649a5634973b332c1e012b88da243dfb8bed520d30056e"
+   "url": "https://github.com/kawaczek/BrickHub/releases/download/v1.5.5/brickradar-1.3.0.zip",
+   "size": 146079,
+   "sha256": "1cc0ce0521974e1dd1509df526cc219c465aef054b423a3c0347e8480db37f73"
   },
   {
    "id": "brickwifi",
@@ -434,9 +434,9 @@
     "brickwifi.log"
    ],
    "notes": "1.3: full audit - real data only, no fake/simulated values, honest source and connection status, real battery/WiFi in header. 1.2: data-source info + visible connection indicator; BrickClock stop picker with favorites/search. 1.1: readable fonts (16-32 px), layouts rebuilt. Former BrickDeck module, now its own app. Tile menu, MENU back to tiles, exit SELECT+START (or hold MENU 2 s).",
-   "url": "https://raw.githubusercontent.com/kawaczek/BrickHub/main/packages/brickwifi-1.3.0.zip",
-   "size": 53148,
-   "sha256": "95f1dec704b30d1f0463093c7f419274b7c30980776c81ebccea8fad560ca705"
+   "url": "https://github.com/kawaczek/BrickHub/releases/download/v1.5.5/brickwifi-1.3.0.zip",
+   "size": 144212,
+   "sha256": "6248bae6b38fc44bf5069a815202628b07f3aad3d71858834b2ae493599c9019"
   },
   {
    "id": "brickpinouts",
@@ -450,9 +450,9 @@
     "brickpinouts.log"
    ],
    "notes": "1.3: full audit - real data only, no fake/simulated values, honest source and connection status, real battery/WiFi in header. 1.2: data-source info + visible connection indicator; BrickClock stop picker with favorites/search. 1.1: readable fonts (16-32 px), layouts rebuilt. Former BrickDeck module, now its own app. Tile menu, MENU back to tiles, exit SELECT+START (or hold MENU 2 s).",
-   "url": "https://raw.githubusercontent.com/kawaczek/BrickHub/main/packages/brickpinouts-1.3.0.zip",
-   "size": 56132,
-   "sha256": "704c2372c94bf9dadbb0d14a5f1611b0866b7dc16da23b595b978a0fb5cab008"
+   "url": "https://github.com/kawaczek/BrickHub/releases/download/v1.5.5/brickpinouts-1.3.0.zip",
+   "size": 155740,
+   "sha256": "09d86352611546228a419edb355afba87bb6e9a45d23e33bf9c13e3dcf4389b6"
   },
   {
    "id": "brickcalc",
@@ -466,9 +466,9 @@
     "brickcalc.log"
    ],
    "notes": "1.3: full audit - real data only, no fake/simulated values, honest source and connection status, real battery/WiFi in header. 1.2: data-source info + visible connection indicator; BrickClock stop picker with favorites/search. 1.1: readable fonts (16-32 px), layouts rebuilt. Former BrickDeck module, now its own app. Tile menu, MENU back to tiles, exit SELECT+START (or hold MENU 2 s).",
-   "url": "https://raw.githubusercontent.com/kawaczek/BrickHub/main/packages/brickcalc-1.3.0.zip",
-   "size": 55450,
-   "sha256": "63bb312a53e59347c346a636f2a82960a44797af74ebddb11423f461df226e22"
+   "url": "https://github.com/kawaczek/BrickHub/releases/download/v1.5.5/brickcalc-1.3.0.zip",
+   "size": 155169,
+   "sha256": "23949f9cbe771b23fdd0a0d377c164cb8c42c89669a1f17340e46c072849aaaa"
   },
   {
    "id": "brickqr",
@@ -482,9 +482,9 @@
     "brickqr.log"
    ],
    "notes": "1.3: full audit - real data only, no fake/simulated values, honest source and connection status, real battery/WiFi in header. 1.2: data-source info + visible connection indicator; BrickClock stop picker with favorites/search. 1.1: readable fonts (16-32 px), layouts rebuilt. Former BrickDeck module, now its own app. Tile menu, MENU back to tiles, exit SELECT+START (or hold MENU 2 s).",
-   "url": "https://raw.githubusercontent.com/kawaczek/BrickHub/main/packages/brickqr-1.3.0.zip",
-   "size": 54502,
-   "sha256": "737f858d3207e4f755f138dac549c5e1074883226a2545b13661c9a5d96030fd"
+   "url": "https://github.com/kawaczek/BrickHub/releases/download/v1.5.5/brickqr-1.3.0.zip",
+   "size": 150384,
+   "sha256": "cdcded992a697188ebaaba1f0db79e40162b95d7b4af527c1b879bb6a44d9db0"
   },
   {
    "id": "bricksandbox",
@@ -498,9 +498,9 @@
     "bricksandbox.log"
    ],
    "notes": "1.3: full audit - real data only, no fake/simulated values, honest source and connection status, real battery/WiFi in header. 1.2: data-source info + visible connection indicator; BrickClock stop picker with favorites/search. 1.1: readable fonts (16-32 px), layouts rebuilt. Former BrickDeck module, now its own app. Tile menu, MENU back to tiles, exit SELECT+START (or hold MENU 2 s).",
-   "url": "https://raw.githubusercontent.com/kawaczek/BrickHub/main/packages/bricksandbox-1.3.0.zip",
-   "size": 53685,
-   "sha256": "8a2b15af5848655d97d6dcd448ea8a82f7979f49102624326a5b8b42cdcabb01"
+   "url": "https://github.com/kawaczek/BrickHub/releases/download/v1.5.5/bricksandbox-1.3.0.zip",
+   "size": 149000,
+   "sha256": "e1efbe63f0ca18ea6b0564bdbff6195b5f05e41cead0313e59f41a77f106c4c8"
   },
   {
    "id": "brickhass",
@@ -515,9 +515,9 @@
     "brickhass.log"
    ],
    "notes": "1.3: full audit - real data only, no fake/simulated values, honest source and connection status, real battery/WiFi in header. 1.2: data-source info + visible connection indicator; BrickClock stop picker with favorites/search. 1.1: readable fonts (16-32 px), layouts rebuilt. Former BrickDeck module, now its own app. Tile menu, MENU back to tiles, exit SELECT+START (or hold MENU 2 s).",
-   "url": "https://raw.githubusercontent.com/kawaczek/BrickHub/main/packages/brickhass-1.3.0.zip",
-   "size": 55011,
-   "sha256": "2da00de4f3bb4bdd27eef32fef1554a1aa36031f12049924fba80d034ca18f90"
+   "url": "https://github.com/kawaczek/BrickHub/releases/download/v1.5.5/brickhass-1.3.0.zip",
+   "size": 151245,
+   "sha256": "7b404f2b89029fc430fc959130ce7ec54b77257513089548c5195a031fd509ba"
   },
   {
    "id": "brickuart",
@@ -531,9 +531,9 @@
     "brickuart.log"
    ],
    "notes": "1.3: full audit - real data only, no fake/simulated values, honest source and connection status, real battery/WiFi in header. 1.2: data-source info + visible connection indicator; BrickClock stop picker with favorites/search. 1.1: readable fonts (16-32 px), layouts rebuilt. Former BrickDeck module, now its own app. Tile menu, MENU back to tiles, exit SELECT+START (or hold MENU 2 s).",
-   "url": "https://raw.githubusercontent.com/kawaczek/BrickHub/main/packages/brickuart-1.3.0.zip",
-   "size": 52990,
-   "sha256": "bde196a6a5419a1bb0f1896c83673337b16a7ca2fc80889f83113d065f127df0"
+   "url": "https://github.com/kawaczek/BrickHub/releases/download/v1.5.5/brickuart-1.3.0.zip",
+   "size": 145148,
+   "sha256": "b1436da40b1f5cee0ea6758245f80938c5ab4568614a3e07b0a5d41764dcc37c"
   },
   {
    "id": "brickcamera",
@@ -548,9 +548,9 @@
     "brickcamera.log"
    ],
    "notes": "1.3: full audit - real data only, no fake/simulated values, honest source and connection status, real battery/WiFi in header. 1.2: data-source info + visible connection indicator; BrickClock stop picker with favorites/search. 1.1: readable fonts (16-32 px), layouts rebuilt. Former BrickDeck module, now its own app. Tile menu, MENU back to tiles, exit SELECT+START (or hold MENU 2 s).",
-   "url": "https://raw.githubusercontent.com/kawaczek/BrickHub/main/packages/brickcamera-1.3.0.zip",
-   "size": 54817,
-   "sha256": "a13dd23f6e28c7dec24c84b3e2fadfb9a9fdd347f8bb07d56736a42371d31e44"
+   "url": "https://github.com/kawaczek/BrickHub/releases/download/v1.5.5/brickcamera-1.3.0.zip",
+   "size": 152486,
+   "sha256": "ad887dfa02325e9dd2977d214ca7f6cbf5db55edc6059bc0d6934571e6b20a6b"
   },
   {
    "id": "brickdiag",
@@ -564,9 +564,9 @@
     "brickdiag.log"
    ],
    "notes": "1.3: full audit - real data only, no fake/simulated values, honest source and connection status, real battery/WiFi in header. 1.2: data-source info + visible connection indicator; BrickClock stop picker with favorites/search. 1.1: readable fonts (16-32 px), layouts rebuilt. Former BrickDeck module, now its own app. Tile menu, MENU back to tiles, exit SELECT+START (or hold MENU 2 s).",
-   "url": "https://raw.githubusercontent.com/kawaczek/BrickHub/main/packages/brickdiag-1.3.0.zip",
-   "size": 54543,
-   "sha256": "0cf5f4b64acec180210f3059b5407a89a28f3204bad46d98bff21f22d35563f0"
+   "url": "https://github.com/kawaczek/BrickHub/releases/download/v1.5.5/brickdiag-1.3.0.zip",
+   "size": 149746,
+   "sha256": "fbdea97d155f3a99fd0c3a079a0f54b492f646d32f6deadc29fa6ffbf1e78a9a"
   },
   {
    "id": "bricksystem",
@@ -580,9 +580,9 @@
     "bricksystem.log"
    ],
    "notes": "1.3: full audit - real data only, no fake/simulated values, honest source and connection status, real battery/WiFi in header. 1.2: data-source info + visible connection indicator; BrickClock stop picker with favorites/search. 1.1: readable fonts (16-32 px), layouts rebuilt. Former BrickDeck module, now its own app. Tile menu, MENU back to tiles, exit SELECT+START (or hold MENU 2 s).",
-   "url": "https://raw.githubusercontent.com/kawaczek/BrickHub/main/packages/bricksystem-1.3.0.zip",
-   "size": 54056,
-   "sha256": "e6fe57ca606ea816a45b3ec71674afa9f6cca1e1d5194e89a97b01ebba376bdb"
+   "url": "https://github.com/kawaczek/BrickHub/releases/download/v1.5.5/bricksystem-1.3.0.zip",
+   "size": 147256,
+   "sha256": "6ff7abcf90226506cb3bfab0240c7feedf2dbd3e19d0078a4110c32fe4780caa"
   }
  ]
 }

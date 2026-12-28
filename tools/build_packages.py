@@ -18,11 +18,33 @@ import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WORKSPACE = os.path.dirname(ROOT)
-RAW = ("https://raw.githubusercontent.com/kawaczek/BrickHub"
-       "/main/packages/")
+
+
+def _ext(name, fallback):
+    """CI checks BrickSDR/BrickMesh out into external/<name>."""
+    path = os.path.join(ROOT, "external", name)
+    return path if os.path.isdir(path) else fallback
+RELEASE_TAG = "v1.5.5"
+RAW = ("https://github.com/kawaczek/BrickHub/releases/download/"
+       + RELEASE_TAG + "/")
 
 EXCLUDE_DIRS = {"__pycache__", "selftest", "tests", ".git"}
 EXCLUDE_SUFFIXES = (".log", ".pyc")
+
+
+def _png_1x1():
+    """Deterministic 1x1 PNG placeholder icon."""
+    import struct
+    import zlib
+
+    def chunk(tag, data):
+        return (struct.pack(">I", len(data)) + tag + data
+                + struct.pack(">I", zlib.crc32(tag + data)
+                              & 0xFFFFFFFF))
+    ihdr = struct.pack(">IIBBBBB", 1, 1, 8, 6, 0, 0, 0)
+    idat = zlib.compress(b"\x00\x40\x80\xff\xff")
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr)
+            + chunk(b"IDAT", idat) + chunk(b"IEND", b""))
 
 
 def launcher(app_dir, entry, pre=""):
@@ -59,7 +81,7 @@ APPS = [
                        "and button assignments",
         "install_dir": "brickled", "launcher_name": "BrickLED.sh",
         "launcher": launcher("brickled", "brickled.py"),
-        "source": os.path.join(WORKSPACE, "brickled"),
+        "source": os.path.join(ROOT, "apps", "brickled"),
         "include": ["brickled.py", "brickled", "BrickLED.sh",
                     "README.md", "PRZYCISKI-BRICK.md"],
         "keep": ["buttons.json", "presets.json"],
@@ -75,7 +97,7 @@ APPS = [
             "rtlsdr", "bricksdr.py",
             "export LD_LIBRARY_PATH=/userdata/system/apps/rtlsdr"
             "/lib:$LD_LIBRARY_PATH\n"),
-        "source": os.path.join(WORKSPACE, "bricksdr-repo"),
+        "source": _ext("bricksdr", os.path.join(ROOT, "apps", "bricksdr")),
         "include": ["bricksdr.py", "bricksdr", "bin", "lib",
                     "licenses", "README.md", "LICENSE",
                     "sdr-menu.sh"],
@@ -94,7 +116,7 @@ APPS = [
             "brickrf", "brickrf.py",
             "export PYTHONPATH=/userdata/system/apps/brickrf"
             "/lib:$PYTHONPATH\n"),
-        "source": os.path.join(WORKSPACE, "brickrf"),
+        "source": os.path.join(ROOT, "apps", "brickcc1101"),
         "include": ["brickrf.py", "brickrf", "lib", "README.md"],
         "keep": ["captures", "saved"],
         "notes": "0.5.0: mega-app stage 1 look+animations - vector icon tiles with breathing selection, board/CC1101 status in header, Read RSSI bar + fresh-frame flash + radar, Analyzer live bars + peak hold + waterfall history + strongest marker, Send wave animation with repeat counter, optional confirmation beep in Settings (off default), screen fade transitions; animations throttled ~10fps, decode throttle kept. 0.4.4: Flipper-style rich signal screen (protocol/bits/freq/preset, Key, Yek bit-reversed, Sn/Btn, Te, GT Te*N, repeats, RSSI, last seen) with action tiles below; richer Read rows. 0.4.3: signals saved from Read are visible in Saved/Send again - the Princeton/EV1527 slash no longer creates a hidden captures/princeton/ subdir (safe filenames everywhere, startup migration flattens subdirs and rescues old-dir orphans, Saved/Send list recursively). 0.4.2: captures live outside the app dir (.brickhub/data) so Store updates never delete saved .sub files. 0.4.1: nRF24 removed from UI (menu/Help/status), dormant in firmware. 0.4.0: Read is a selectable signal list (one best protocol per frame, Princeton wins over CAME/SMC shadows), signal screen with Send/Save/Edit code/RAW/Delete tiles, hex editor, rolling display-only. 0.3.6: decode throttled to 4x/s, buffer capped 2000, shared decode results (0.3.5 hang fix). 0.3.5: static decoder library (CAME/Nice/Linear/HT12X/SMC5326/GateTX/Doitrand/PT2262, rolling recognition read-only). 0.3.4: Princeton/EV1527 decoder fixed (sync after bits, repeats), noise filter, AM270 default. 0.3.3: Read/RAW/Sensors auto-start listening like "
@@ -115,7 +137,7 @@ APPS = [
             "brickcsi", "brickcsi.py",
             "export PYTHONPATH=/userdata/system/apps/brickcsi"
             "/lib:$PYTHONPATH\n"),
-        "source": os.path.join(WORKSPACE, "brickcsi"),
+        "source": os.path.join(ROOT, "apps", "brickcsi"),
         "include": ["brickcsi.py", "brickcsi", "lib", "README.md"],
         "keep": ["settings.json"],
         "notes": "0.1.0: Start/Stop CSI only on demand, live motion "
@@ -134,7 +156,7 @@ APPS = [
             "brickesp", "brickesp.py",
             "export PYTHONPATH=/userdata/system/apps/brickesp"
             "/lib:$PYTHONPATH\n"),
-        "source": os.path.join(WORKSPACE, "brickesp"),
+        "source": os.path.join(ROOT, "apps", "brickesp"),
         "include": ["brickesp.py", "brickesp", "lib", "README.md"],
         "keep": ["settings.json"],
         "notes": "0.1.0: BLE/Wi-Fi scan with channel load chart, "
@@ -157,7 +179,7 @@ APPS = [
                      "BrickHub.\n"
                      "exec /bin/sh /userdata/system/apps/"
                      "BrickMesh/launch.sh\n"),
-        "source": os.path.join(WORKSPACE, "BrickMesh"),
+        "source": _ext("brickmesh", os.path.join(WORKSPACE, "BrickMesh")),
         "include_glob": ["*.py"],
         "include": ["launch.sh", "config.json", "settings.json",
                     "firmware_catalog.json", "README.md"],
@@ -176,9 +198,9 @@ APPS = [
         "install_dir": "BrickArchive",
         "launcher_name": "BrickArchive.sh",
         "launcher": launcher("BrickArchive", "brickarchive.py"),
-        "source": os.path.join(WORKSPACE, "brickarchive"),
+        "source": os.path.join(ROOT, "apps", "brickarchive"),
         "include": ["brickarchive.py", "brickarchive",
-                    "BrickArchive.sh", "README.md", "icon.png",
+                    "BrickArchive.sh", "README.md",
                     "PRZYCISKI-BRICK.md"],
         "keep": [".ia_auth.json", "brickarchive.log"],
         "notes": "2.1: list scrolling fixed (highlight "
@@ -197,7 +219,7 @@ APPS = [
                      "BrickHub.\n"
                      "exec /bin/sh /userdata/system/apps/"
                      "BrickGPS/launch.sh\n"),
-        "source": os.path.join(WORKSPACE, "brickgps"),
+        "source": os.path.join(ROOT, "apps", "brickgps"),
         "include": ["brickgps.py", "launch.sh", "config.json"],
         "keep": ["tracks", "tiles", "brickgps.log"],
         "notes": "Needs a u-blox USB GPS; tracks and map tiles "
@@ -212,7 +234,7 @@ APPS = [
 # exit). Module 027 (BrickStore) is intentionally not an app:
 # BrickHub itself is the store now. BrickDeck as a whole left
 # the catalog; its sources stay in ~/workspace/brickdeck.
-DECK = os.path.join(WORKSPACE, "brickdeck")
+DECK = os.path.join(ROOT, "apps", "micro")
 MINI_APPS = [
     # id, name, module file, plain description, extra, keep
     ("brickclock", "BrickClock", "001_mod_clock.py",
@@ -283,9 +305,10 @@ def mini_files(app_id, name, module_file, description, extra):
             {"id": app_id, "name": name,
              "module": module_file[:-3],
              "description": description}, indent=1).encode()),
-        (os.path.join(DECK, "settings.json"), "settings.json",
-         None),
-        (os.path.join(DECK, "icon.png"), "icon.png", None),
+        (None, "settings.json",
+         b'{\n    "locale": "auto",\n'
+         b'    "theme": "cyber_dark"\n}\n'),
+        (None, "icon.png", _png_1x1()),
         (os.path.join(DECK, "modules", "__init__.py"),
          "modules/__init__.py", None),
         (os.path.join(DECK, "modules", module_file),
@@ -294,7 +317,8 @@ def mini_files(app_id, name, module_file, description, extra):
     for folder in ("core", "locales"):
         for base, dirs, filenames in os.walk(
                 os.path.join(DECK, folder)):
-            dirs[:] = [d for d in dirs if d not in EXCLUDE_DIRS]
+            dirs[:] = sorted(d for d in dirs
+                             if d not in EXCLUDE_DIRS)
             for filename in sorted(filenames):
                 if filename.endswith(EXCLUDE_SUFFIXES):
                     continue
@@ -307,7 +331,8 @@ def mini_files(app_id, name, module_file, description, extra):
     if "data" in extra:
         for base, dirs, filenames in os.walk(
                 os.path.join(DECK, "data")):
-            dirs[:] = [d for d in dirs if d not in EXCLUDE_DIRS]
+            dirs[:] = sorted(d for d in dirs
+                             if d not in EXCLUDE_DIRS)
             for filename in sorted(filenames):
                 full = os.path.join(base, filename)
                 files.append((full, os.path.relpath(full, DECK),
@@ -358,8 +383,8 @@ def collect(app):
             files.append((path, name, None))
         elif os.path.isdir(path):
             for base, dirs, filenames in os.walk(path):
-                dirs[:] = [d for d in dirs
-                           if d not in EXCLUDE_DIRS]
+                dirs[:] = sorted(d for d in dirs
+                           if d not in EXCLUDE_DIRS)
                 for filename in sorted(filenames):
                     if filename.endswith(EXCLUDE_SUFFIXES):
                         continue
@@ -381,11 +406,11 @@ def build(app):
     os.makedirs(os.path.dirname(package_path), exist_ok=True)
     files = collect(app)
     with zipfile.ZipFile(package_path, "w",
-                         zipfile.ZIP_DEFLATED) as zf:
+                         zipfile.ZIP_STORED) as zf:
         for full, arc, content in files:
             info = zipfile.ZipInfo(arc, date_time=(2026, 12, 24,
                                                    0, 0, 0))
-            info.compress_type = zipfile.ZIP_DEFLATED
+            info.compress_type = zipfile.ZIP_STORED
             info.external_attr = 0o755 << 16 if \
                 arc.endswith(".sh") or "/bin/" in arc or \
                 arc.startswith("bin/") else 0o644 << 16
@@ -396,7 +421,7 @@ def build(app):
                     zf.writestr(info, f.read())
         info = zipfile.ZipInfo("brickhub-manifest.json",
                                date_time=(2026, 12, 24, 0, 0, 0))
-        info.compress_type = zipfile.ZIP_DEFLATED
+        info.compress_type = zipfile.ZIP_STORED
         zf.writestr(info, json.dumps(manifest, indent=1))
     data = open(package_path, "rb").read()
     entry = dict(manifest)
@@ -409,8 +434,76 @@ def build(app):
     return entry
 
 
+
+INSTALLER_LAUNCHER = """#!/bin/bash
+# BrickHub installer/launcher for Ports (Trimui Brick / Knulli).
+# First run copies the bundled hub into /userdata/system/apps,
+# later runs just launch it. Updates happen inside BrickHub.
+HERE="$(cd "$(dirname "$0")" && pwd)"
+DEST=/userdata/system/apps/brickhub
+mkdir -p "$DEST"
+if [ ! -f "$DEST/.installed-1.5.5" ]; then
+  cp -r "$HERE/brickhub-app/." "$DEST/"
+  touch "$DEST/.installed-1.5.5"
+fi
+cd "$DEST" || exit 1
+exec python3 "$DEST/brickhub.py" >> "$DEST/brickhub.log" 2>&1
+"""
+
+INSTALLER_README = """BrickHub 1.5.5 - install
+========================
+
+1. Unzip BrickHub.zip into roms/ports on the SD card.
+   You should get BrickHub.sh and a brickhub-app folder.
+2. On the Trimui Brick (Knulli) open Ports -> BrickHub.
+   First run installs the hub; pick apps in the Store tab.
+3. Updates and uninstalls happen inside BrickHub.
+
+Only BrickHub shows in Ports; every other app launches
+from inside the hub. Catalog and packages come from
+github.com/kawaczek/BrickHub releases.
+"""
+
+
+def build_installer():
+    """BrickHub.zip: unzip into roms/ports, run from Ports."""
+    path = os.path.join(ROOT, "BrickHub.zip")
+    hub = os.path.join(ROOT, "hub")
+    files = [(None, "BrickHub.sh",
+              INSTALLER_LAUNCHER.encode()),
+             (None, "README-INSTALL.txt",
+              INSTALLER_README.encode())]
+    for name in ("brickhub.py", "brickhub"):
+        full = os.path.join(hub, name)
+        if os.path.isfile(full):
+            files.append((full, "brickhub-app/" + name, None))
+        else:
+            for base, dirs, filenames in os.walk(full):
+                dirs[:] = sorted(
+                    d for d in dirs if d not in EXCLUDE_DIRS)
+                for filename in sorted(filenames):
+                    if filename.endswith(EXCLUDE_SUFFIXES):
+                        continue
+                    f = os.path.join(base, filename)
+                    files.append(
+                        (f, "brickhub-app/"
+                         + os.path.relpath(f, hub), None))
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_STORED) as zf:
+        for full, arc, content in files:
+            info = zipfile.ZipInfo(arc, date_time=(2026, 12, 24,
+                                                   0, 0, 0))
+            info.compress_type = zipfile.ZIP_STORED
+            info.external_attr = (0o755 if arc.endswith(".sh")
+                                  else 0o644) << 16
+            zf.writestr(info, content if content is not None
+                        else open(full, "rb").read())
+    print("installer BrickHub.zip %d files %d bytes"
+          % (len(files), os.path.getsize(path)))
+
+
 def main():
     entries = [build(app) for app in APPS]
+    build_installer()
     catalog = {"name": "BrickHub catalog", "apps": entries}
     with open(os.path.join(ROOT, "catalog.json"), "w") as f:
         json.dump(catalog, f, indent=1)

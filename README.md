@@ -25,11 +25,16 @@ BrickMesh lives in its own repository:
 
 ## Install
 
-1. Copy the BrickHub package to the device and open **BrickHub** from Ports.
-2. In the Store tab pick apps to install; updates and uninstalls happen there too.
-3. The catalog is fetched from this repository
-   (`https://raw.githubusercontent.com/kawaczek/BrickHub/main/catalog.json`),
-   with a LAN mirror as fallback during development.
+1. Download **BrickHub.zip** from the
+   [latest release](https://github.com/kawaczek/BrickHub/releases/download/v1.5.5/BrickHub.zip).
+2. Unzip it into `roms/ports` on the SD card. You should get `BrickHub.sh`
+   and a `brickhub-app` folder.
+3. On the Trimui Brick (Knulli) open **Ports -> BrickHub**. The first run
+   installs the hub into `/userdata/system/apps/brickhub`.
+4. In the Store tab pick apps to install; updates and uninstalls happen
+   there too. The catalog is fetched from this repository
+   (`https://raw.githubusercontent.com/kawaczek/BrickHub/main/catalog.json`)
+   and packages download from the GitHub release assets.
 
 Radio apps (BrickCC1101, BrickCSI, BrickESP) talk over USB to an ESP32-S3
 bridge board with a CC1101 module; firmware sources are in
