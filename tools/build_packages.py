@@ -96,11 +96,11 @@ APPS = [
         "source": os.path.join(ROOT, "apps", "bricksdr"),
         "include": ["bricksdr.py", "bricksdr",
                     "licenses", "README.md", "LICENSE",
-                    "sdr-menu.sh"],
-        # bin/ + lib/ are prebuilt aarch64 binaries, not in
-        # git. They are fetched from this repo's own release
-        # asset (the previous bricksdr package) at build
-        # time, so no external BrickSDR repo is needed.
+                    "sdr-menu.sh", "bin", "lib"],
+        # bin/ + lib/ are prebuilt aarch64 binaries and live
+        # in this repo under apps/bricksdr/. The release
+        # asset below is only a fallback for checkouts where
+        # bin/ or lib/ is missing.
         "release_binaries": {
             "asset": "bricksdr-1.0.0.zip",
             "prefixes": ("bin/", "lib/"),
@@ -430,13 +430,22 @@ def collect(app):
                     full = os.path.join(base, filename)
                     arc = os.path.relpath(full, source)
                     files.append((full, arc, None))
+        elif app.get("release_binaries") and name in (
+                "bin", "lib"):
+            pass  # release-asset fallback below covers it
         else:
             print("  ! missing:", path)
     if app.get("release_binaries"):
         have = {arc for _path, arc, _content in files}
-        files += [entry for entry in release_binary_files(app)
-                  if entry[1] not in have]
-        files.sort(key=lambda entry: entry[1])
+        prefixes = app["release_binaries"]["prefixes"]
+        # Repo copies win: only fetch the release asset when
+        # some prefix (bin/ or lib/) is absent from source.
+        if not all(any(arc.startswith(prefix) for arc in have)
+                   for prefix in prefixes):
+            files += [entry
+                      for entry in release_binary_files(app)
+                      if entry[1] not in have]
+            files.sort(key=lambda entry: entry[1])
     return files
 
 
