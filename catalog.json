@@ -124,8 +124,8 @@
    ],
    "notes": "Code only: the big lib/, firmware/ and tiles/ folders stay on the device (keep list) and are not in the package.",
    "url": "https://github.com/kawaczek/BrickHub/releases/download/v1.5.5/brickmesh-1.0.0.zip",
-   "size": 357616,
-   "sha256": "19a142db74936d2e2f8ea28163c30398c9f3347f7891ed050a1df571f894829e"
+   "size": 357901,
+   "sha256": "e6b99dd7c1b4fffc458ec8f89ebab41592fe6b0fbd9c4dcd93067d31fdfc96b6"
   },
   {
    "id": "brickarchive",
