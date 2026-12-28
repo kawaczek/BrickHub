@@ -1,0 +1,70 @@
+name: Release BrickHub packages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/release.yml"
+      - "tools/build_packages.py"
+      - "hub/**"
+      - "apps/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: kawaczek/BrickSDR
+          path: external/bricksdr
+      - uses: actions/checkout@v4
+        with:
+          repository: kawaczek/BrickMesh
+          path: external/brickmesh
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build packages, installer and catalog
+        run: python3 tools/build_packages.py
+      - name: Verify catalog hashes
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os
+          catalog = json.load(open("catalog.json"))
+          assert len(catalog["apps"]) == 35, len(catalog["apps"])
+          for app in catalog["apps"]:
+              name = app["url"].rsplit("/", 1)[-1]
+              data = open(os.path.join("packages", name), "rb").read()
+              assert len(data) == app["size"], name
+              assert hashlib.sha256(data).hexdigest() == app["sha256"], name
+          print("catalog OK:", len(catalog["apps"]), "apps")
+          PY
+      - name: Publish release v1.5.5
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view v1.5.5 >/dev/null 2>&1; then
+            gh release create v1.5.5 \
+              --title "BrickHub 1.5.5" \
+              --notes "Install: download BrickHub.zip, unzip into roms/ports on the SD card, open Ports -> BrickHub. App packages and catalog.json are attached; the hub installs and updates apps from here."
+          fi
+          gh release upload v1.5.5 --clobber \
+            BrickHub.zip catalog.json packages/*.zip
+      - name: Commit catalog if it changed
+        run: |
+          if ! git diff --quiet -- catalog.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add catalog.json
+            git commit -m "catalog: sync package hashes with release v1.5.5 [skip ci]"
+            git push
+          fi
