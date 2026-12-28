@@ -1,0 +1,7 @@
+.venv-pio/
+firmware/.pio/
+firmware/bin/
+__pycache__/
+*.pyc
+selftest/
+captures/*.sub

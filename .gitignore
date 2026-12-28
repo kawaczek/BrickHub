@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.venv/
+settings.json
+captures/*.sub
+*.zip
+*.bin
