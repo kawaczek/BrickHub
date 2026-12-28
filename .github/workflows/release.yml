@@ -22,14 +22,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
-        with:
-          repository: kawaczek/BrickSDR
-          path: external/bricksdr
-      - uses: actions/checkout@v4
-        with:
-          repository: kawaczek/BrickMesh
-          path: external/brickmesh
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
