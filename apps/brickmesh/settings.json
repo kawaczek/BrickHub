@@ -1,0 +1,12 @@
+{
+  "protocol": "MeshCore",
+  "preset_idx": 0,
+  "lang": "EN",
+  "self_lat": null,
+  "self_lon": null,
+  "font_delta": 0,
+  "flood_scope": "",
+  "path_hash_mode": 0,
+  "connection_mode": "usb",
+  "screensaver_timeout": 60
+}

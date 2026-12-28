@@ -18,10 +18,8 @@ Ports menu; all other apps launch from inside the hub.
 | `apps/brickled/` | BrickLED 1.0.1 — LED colors, effects, button assignments |
 | `apps/brickarchive/` | BrickArchive 2.2.0 |
 | `apps/brickgps/` | BrickGPS 1.1.0 |
+| `apps/brickmesh/` | BrickMesh 1.0.0 — MeshCore off-grid chat, GPS radar, offline map, firmware flasher |
 | `apps/micro/` | 26 micro apps 1.3.0 (clock, transit, rain radar, air, marine, …) |
-
-BrickMesh lives in its own repository:
-[github.com/kawaczek/BrickMesh](https://github.com/kawaczek/BrickMesh).
 
 ## Install
 

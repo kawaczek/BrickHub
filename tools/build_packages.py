@@ -21,7 +21,7 @@ WORKSPACE = os.path.dirname(ROOT)
 
 
 def _ext(name, fallback):
-    """CI checks BrickSDR/BrickMesh out into external/<name>."""
+    """CI checks BrickSDR out into external/<name>."""
     path = os.path.join(ROOT, "external", name)
     return path if os.path.isdir(path) else fallback
 RELEASE_TAG = "v1.5.5"
@@ -179,7 +179,7 @@ APPS = [
                      "BrickHub.\n"
                      "exec /bin/sh /userdata/system/apps/"
                      "BrickMesh/launch.sh\n"),
-        "source": _ext("brickmesh", os.path.join(WORKSPACE, "BrickMesh")),
+        "source": os.path.join(ROOT, "apps", "brickmesh"),
         "include_glob": ["*.py"],
         "include": ["launch.sh", "config.json", "settings.json",
                     "firmware_catalog.json", "README.md"],
