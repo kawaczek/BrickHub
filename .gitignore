@@ -5,3 +5,4 @@ settings.json
 captures/*.sub
 *.zip
 *.bin
+.cache/

@@ -20,10 +20,6 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WORKSPACE = os.path.dirname(ROOT)
 
 
-def _ext(name, fallback):
-    """CI checks BrickSDR out into external/<name>."""
-    path = os.path.join(ROOT, "external", name)
-    return path if os.path.isdir(path) else fallback
 RELEASE_TAG = "v1.5.5"
 RAW = ("https://github.com/kawaczek/BrickHub/releases/download/"
        + RELEASE_TAG + "/")
@@ -97,10 +93,18 @@ APPS = [
             "rtlsdr", "bricksdr.py",
             "export LD_LIBRARY_PATH=/userdata/system/apps/rtlsdr"
             "/lib:$LD_LIBRARY_PATH\n"),
-        "source": _ext("bricksdr", os.path.join(ROOT, "apps", "bricksdr")),
-        "include": ["bricksdr.py", "bricksdr", "bin", "lib",
+        "source": os.path.join(ROOT, "apps", "bricksdr"),
+        "include": ["bricksdr.py", "bricksdr",
                     "licenses", "README.md", "LICENSE",
                     "sdr-menu.sh"],
+        # bin/ + lib/ are prebuilt aarch64 binaries, not in
+        # git. They are fetched from this repo's own release
+        # asset (the previous bricksdr package) at build
+        # time, so no external BrickSDR repo is needed.
+        "release_binaries": {
+            "asset": "bricksdr-1.0.0.zip",
+            "prefixes": ("bin/", "lib/"),
+        },
         "keep": ["meshcore-contacts.json",
                  "meshcore-channels.json", "favorites.json",
                  "state.json", "logs", "recordings", "maps"],
@@ -366,6 +370,41 @@ for _id, _name, _mod, _desc, _extra, _keep in MINI_APPS:
     })
 
 
+def release_binary_files(app):
+    """(None, arcname, bytes) for bin/lib from a release asset.
+
+    Downloads RAW + asset into .cache/ once, then extracts the
+    entries under the configured prefixes. Fails loudly: a
+    BrickSDR package without its binaries is useless.
+    """
+    spec = app["release_binaries"]
+    cache = os.path.join(ROOT, ".cache")
+    os.makedirs(cache, exist_ok=True)
+    path = os.path.join(cache, spec["asset"])
+    if not os.path.isfile(path):
+        import urllib.request
+        url = RAW + spec["asset"]
+        print("  fetching binaries:", url)
+        with urllib.request.urlopen(url) as response, \
+                open(path + ".part", "wb") as out:
+            while True:
+                chunk = response.read(1 << 20)
+                if not chunk:
+                    break
+                out.write(chunk)
+        os.replace(path + ".part", path)
+    files = []
+    with zipfile.ZipFile(path) as zf:
+        for name in sorted(zf.namelist()):
+            if name.startswith(spec["prefixes"]) \
+                    and not name.endswith("/"):
+                files.append((None, name, zf.read(name)))
+    if not files:
+        raise SystemExit(
+            "no %s entries in %s" % (spec["prefixes"], path))
+    return files
+
+
 def collect(app):
     if app.get("files"):
         return [(path, arc, content)
@@ -393,6 +432,11 @@ def collect(app):
                     files.append((full, arc, None))
         else:
             print("  ! missing:", path)
+    if app.get("release_binaries"):
+        have = {arc for _path, arc, _content in files}
+        files += [entry for entry in release_binary_files(app)
+                  if entry[1] not in have]
+        files.sort(key=lambda entry: entry[1])
     return files
 
 
