@@ -653,3 +653,45 @@ def draw_adsb(app):
     draw_footer(app, "[L1/R1] gain    [B] zatrzymaj i wróć do menu    "
                      "[SEL+START] wyjście")
     flip()
+
+
+def draw_lorascan(app):
+    """Skaner LoRa/MeshCore: słupki energii kanałów + lista wykryć."""
+    draw_header(app, "Skaner LoRa / MeshCore 868-869 MHz")
+    s, f = app.screen, app.fonts
+    sc = app.lorascan
+    stat = "Nasłuch: %d s   Wykryć: %d   Źródło: RTL-SDR %s   %s" % (
+        sc.elapsed, len(sc.events),
+        "%.3f MHz" % (app.lora_center / 1e6), app.dongle_txt)
+    s.blit(f.md.render(stat, True, ACCENT), (36, 78))
+    s.blit(f.sm.render("Tylko odbiór energii kanałów, bez dekodowania "
+                       "treści. MeshCore Gorzów 869,618 SF8 BW62,5.",
+                       True, MUTED), (36, 110))
+    y = 148
+    for name, freq, bw in app.lora_channels:
+        e, snr = sc.levels.get(name, (None, None))
+        rect = pygame.Rect(36, y, app.W - 72, 44)
+        pygame.draw.rect(s, PANEL, rect, border_radius=5)
+        hot = snr is not None and snr >= 8.0
+        pygame.draw.rect(s, GREEN if hot else BORDER, rect, 2 if hot else 1,
+                         border_radius=5)
+        label = name if e is None else "%s   %.0f dB  SNR %.0f dB" % (
+            name, e, snr)
+        s.blit(f.md.render(label, True, GREEN if hot else TEXT), (52, y + 8))
+        if snr is not None:
+            w = max(0, min(300, int(snr * 10)))
+            pygame.draw.rect(s, GREEN if hot else ACCENT,
+                             (app.W - 360, y + 14, w, 16))
+        y += 52
+    y += 8
+    if not sc.events:
+        s.blit(f.lg.render("Nasłuchuję… czekam na paczki LoRa",
+                           True, MUTED), (48, y + 10))
+    for ev in sc.events[-4:]:
+        s.blit(f.mono.render("%s  %s  %.3f MHz  RSSI~%.0f dB  SNR~%.0f dB"
+                             % (ev["time"], ev["channel"],
+                                ev["freq"] / 1e6, ev["rssi"], ev["snr"]),
+                             True, TEXT), (48, y))
+        y += 30
+    draw_footer(app, "[B] zatrzymaj i wróć do menu    [SEL+START] wyjście")
+    flip()

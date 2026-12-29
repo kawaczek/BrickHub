@@ -53,6 +53,7 @@ from .demod import AudioDemod, helper_available
 from .favorites import Favorites, fmt_mhz, nearest_bandwidth_idx
 from .presets import func_items, preset_items
 from .scanner import FavoriteScanner
+from .lorascan import CHANNELS as LORA_CHANNELS, LoRaScanner
 from .procs import kill_tree, spawn
 from .sdr import WaterfallStream, parse_rtl_power_csv
 
@@ -104,6 +105,11 @@ class BrickSDR:
         self.decoder = Decoder433()
         self.adsb = AdsbDecoder()
         self.scanner = FavoriteScanner()
+        self.lorascan = LoRaScanner()
+        self.lora_channels = LORA_CHANNELS
+        self.lora_center = 869_618_000
+        self._lora_hop_at = 0.0
+        self._lora_seq = 0
 
         # ulubione (Frequency Manager) + komunikat-toast
         self.favorites = Favorites()
@@ -401,6 +407,14 @@ class BrickSDR:
             self.job = item
             self.state = "adsb"
             return
+        if item["kind"] == "lorascan":
+            self.lorascan.reset()
+            self.lora_center = 869_618_000
+            self._lora_hop_at = time.time() + 6.0
+            self.job = item
+            self.state = "lorascan"
+            self.waterfall.start(self.lora_center, GAINS[self.gain_idx])
+            return
         if item["kind"] == "decoder":
             if not self.decoder.start():
                 self.show_text("Dekoder 433 MHz — błąd",
@@ -494,6 +508,7 @@ class BrickSDR:
             self.job_thread = None
         self.decoder.stop()
         self.adsb.stop()
+        self.waterfall.stop()
         self.state = "menu"
         self.dongle_ok, self.dongle_txt = dongle_status()
 
@@ -505,6 +520,7 @@ class BrickSDR:
         kill_tree(proc)
         self.decoder.stop()
         self.adsb.stop()
+        self.waterfall.stop()
         self.scanner.stop()
         self.stop_stream()
         with self._stream_cond:
@@ -540,7 +556,7 @@ class BrickSDR:
         elif self.state == "menu":
             self.state = "waterfall"
             self.start_stream(delay=0.05)
-        elif self.state in ("running", "decoder", "adsb"):
+        elif self.state in ("running", "decoder", "adsb", "lorascan"):
             self.cancel_job()
         else:
             self.state = "menu"
@@ -729,6 +745,19 @@ class BrickSDR:
         elif event.type == pygame.JOYBUTTONUP:
             self._buttons_held.discard(event.button)
 
+    def poll_lorascan(self):
+        wf = self.waterfall
+        if wf.spec_line and wf.line_seq != self._lora_seq:
+            self._lora_seq = wf.line_seq
+            self.lorascan.feed(wf.spec_line, self.lora_center,
+                               wf.sample_rate)
+        if time.time() >= self._lora_hop_at:
+            # przeskok 869,618 <-> 868,300: okno 1 MHz nie łapie obu
+            self.lora_center = 868_300_000 if self.lora_center > 869_000_000 \
+                else 869_618_000
+            self._lora_hop_at = time.time() + 6.0
+            wf.start(self.lora_center, GAINS[self.gain_idx])
+
     def draw(self):
         if self.state == "waterfall":
             ui.draw_waterfall(self)
@@ -744,6 +773,8 @@ class BrickSDR:
             ui.draw_decoder(self)
         elif self.state == "adsb":
             ui.draw_adsb(self)
+        elif self.state == "lorascan":
+            ui.draw_lorascan(self)
 
     def run(self):
         atexit.register(self.cleanup)
@@ -769,6 +800,8 @@ class BrickSDR:
                     self.poll_job()
                 if self.state == "adsb":
                     self.adsb.poll_error()
+                if self.state == "lorascan":
+                    self.poll_lorascan()
                 self.poll_scanner()
                 if self.state == "waterfall" and not self.tuning:
                     if self.unified or MODES[self.mode_idx] == "brak":
