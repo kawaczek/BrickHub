@@ -9,7 +9,7 @@ tested in a sandbox directory without touching real apps:
 """
 import os
 
-VERSION = "1.5.5"
+VERSION = "1.5.6"
 SELFTEST = os.environ.get("BRICKHUB_SELFTEST") == "1"
 os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
 if SELFTEST:

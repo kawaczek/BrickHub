@@ -19,9 +19,24 @@ def main(out_dir):
     pygame.display.set_mode = lambda *a, **k: surface
     pygame.display.flip = lambda: None
     pygame.mouse.set_visible = lambda v: None
+    from . import netstatus, ui
     from .app import App
     app = App()
     app.screen = surface
+    # fresh download status + a message, so every shot proves
+    # the bottom status band overlaps nothing (2026-12-29)
+    import time
+    netstatus._set(phase="ok",
+                   host="raw.githubusercontent.com",
+                   bytes=40 * 1024, finished=time.time())
+    app.say("Katalog odswiezony (GitHub): 36 aplikacji",
+            seconds=600)
+    real_draw = app.draw
+
+    def draw_with_pill():
+        real_draw()
+        ui.draw_net_pill(app)
+    app.draw = draw_with_pill
     shots = []
     # tabs: store (last tile selected, grid scrolls), favorites
     # with two marked apps, installed (empty state here)

@@ -68,17 +68,34 @@ def draw_header(app, subtitle):
     s.blit(sub, (app.W - 24 - sub.get_width(), 20))
 
 
-def draw_net_pill(app):
-    """Connection indicator: connecting / downloaded / no
-    connection, source host + fetch time (2026-12-24)."""
+STATUS_BAND_TOP = -90   # pill band sits above the footer
+
+
+def net_pill_rect(app):
+    """(x, y, w, h, text, ok) of the connection pill, or
+    None when there is nothing fresh to show. The pill lives
+    in a reserved band at the bottom, directly above the
+    footer hints - under the header it covered the tab bar
+    (2026-12-29)."""
     from . import netstatus
     text, ok, fresh = netstatus.status()
     if not text or not fresh:
+        return None
+    surf = fit_text(app.fonts.badge, text, 700, TEXT)
+    w = surf.get_width() + 52
+    return (app.W - 16 - w, app.H + STATUS_BAND_TOP, w, 38,
+            text, ok)
+
+
+def draw_net_pill(app):
+    """Connection indicator: connecting / downloaded / no
+    connection, source host + fetch time (2026-12-24)."""
+    rect = net_pill_rect(app)
+    if rect is None:
         return
+    x, y, w, _h, text, ok = rect
     s, f = app.screen, app.fonts
     surf = fit_text(f.badge, text, 700, TEXT)
-    w = surf.get_width() + 52
-    x, y = app.W - 16 - w, 72
     pygame.draw.rect(s, (18, 24, 34), (x, y, w, 38),
                      border_radius=19)
     pygame.draw.rect(s, ACCENT if ok else ORANGE, (x, y, w, 38),

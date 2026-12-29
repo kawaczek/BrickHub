@@ -147,6 +147,20 @@ class App:
         self.message_until = time.time() + seconds
         print("BrickHub:", text, flush=True)
 
+    def _draw_message(self, x):
+        """Transient message in the bottom status band, left
+        of the net pill so the two never overlap."""
+        if not self.message or time.time() >= self.message_until:
+            return
+        rect = ui.net_pill_rect(self)
+        max_w = (rect[0] - x - 16) if rect else self.W - x - 32
+        if max_w < 120:
+            return
+        self.screen.blit(
+            ui.fit_text(self.fonts.sm, self.message, max_w,
+                        ui.ORANGE),
+            (x, self.H + ui.STATUS_BAND_TOP + 9))
+
     # -------------------------------------------------------- draw
     def draw(self):
         if self.busy:
@@ -236,12 +250,12 @@ class App:
                           entry.get("description", ""), value,
                           entry.get("id")))
         # no tile highlighted while the tab bar has focus
+        # tiles end above the status band (net pill + message)
         ui.draw_tiles(self, items,
                       None if self.focus_tabs else self.sel,
-                      cols=2, top=136, tile_h=168)
-        if self.message and time.time() < self.message_until:
-            s.blit(ui.fit_text(f.sm, self.message, self.W - 64,
-                               ui.ORANGE), (32, self.H - 84))
+                      cols=2, top=136, tile_h=168,
+                      bottom=self.H + ui.STATUS_BAND_TOP - 6)
+        self._draw_message(32)
         ui.draw_footer(self, FOOTER_TABS if self.focus_tabs
                        else FOOTER_MAIN)
 
@@ -279,9 +293,7 @@ class App:
             s.blit(ui.fit_text(f.md, line, self.W - 96, ui.MUTED),
                    (48, y))
             y += 38
-        if self.message and time.time() < self.message_until:
-            s.blit(ui.fit_text(f.sm, self.message, self.W - 96,
-                               ui.ORANGE), (48, self.H - 84))
+        self._draw_message(48)
         ui.draw_footer(self, FOOTER_DETAIL)
 
     def _draw_confirm(self):
@@ -329,10 +341,10 @@ class App:
             "Exit BrickHub with SELECT+START.",
             "Emergency exit: hold MENU for 2 seconds.",
         ]
-        y = 96
+        y = 88
         for line in lines:
             s.blit(f.md.render(line, True, ui.MUTED), (48, y))
-            y += 36
+            y += 30
         ui.draw_footer(self, "B back")
 
     # ------------------------------------------------------ actions

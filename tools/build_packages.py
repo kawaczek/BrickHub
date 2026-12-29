@@ -57,7 +57,7 @@ def launcher(app_dir, entry, pre=""):
 
 APPS = [
     {
-        "id": "brickhub", "name": "BrickHub", "version": "1.5.5",
+        "id": "brickhub", "name": "BrickHub", "version": "1.5.6",
         "description": "Tabs: favorites, installed, store; "
                        "install and launch our apps",
         "install_dir": "brickhub", "launcher_name": "BrickHub.sh",
@@ -65,7 +65,7 @@ APPS = [
         "source": os.path.join(ROOT, "hub"),
         "include": ["brickhub.py", "brickhub", "BrickHub.sh"],
         "keep": ["brickhub.log"],
-        "notes": "1.5.5: BrickESP 0.1.0 in the catalog (35 apps), chip+Wi-Fi icon. 1.5.2: D-pad hat mode (ABS_HAT0X/Y -1/0/1) ""handled alongside ABS_X/Y. 1.5.1: cached app list "
+        "notes": "1.5.6: download status pill moved to a reserved band above the footer, no longer covering the tabs. 1.5.5: BrickESP 0.1.0 in the catalog (35 apps), chip+Wi-Fi icon. 1.5.2: D-pad hat mode (ABS_HAT0X/Y -1/0/1) ""handled alongside ABS_X/Y. 1.5.1: cached app list "
                  "and icons, redraw only on change, input "
                  "poll blocks instead of spinning (was 98% "
                  "CPU, D-pad felt dead). 1.5: app icons. "
@@ -510,15 +510,15 @@ INSTALLER_LAUNCHER = """#!/bin/bash
 HERE="$(cd "$(dirname "$0")" && pwd)"
 DEST=/userdata/system/apps/brickhub
 mkdir -p "$DEST"
-if [ ! -f "$DEST/.installed-1.5.5" ]; then
+if [ ! -f "$DEST/.installed-1.5.6" ]; then
   cp -r "$HERE/brickhub-app/." "$DEST/"
-  touch "$DEST/.installed-1.5.5"
+  touch "$DEST/.installed-1.5.6"
 fi
 cd "$DEST" || exit 1
 exec python3 "$DEST/brickhub.py" >> "$DEST/brickhub.log" 2>&1
 """
 
-INSTALLER_README = """BrickHub 1.5.5 - install
+INSTALLER_README = """BrickHub 1.5.6 - install
 ========================
 
 1. Unzip BrickHub.zip into roms/ports on the SD card.
