@@ -173,6 +173,20 @@ APPS = [
                  "not yet verified on hardware.",
     },
     {
+        "id": "brickterm", "name": "BrickTerm", "version": "0.1.0",
+        "description": "Diagnostic terminal: safe local commands, "
+                       "SSH to leszy, installed packages list",
+        "install_dir": "brickterm", "launcher_name": "BrickTerm.sh",
+        "launcher": launcher("brickterm", "brickterm.py"),
+        "source": os.path.join(ROOT, "apps", "brickterm"),
+        "include": ["brickterm.py", "brickterm", "README.md"],
+        "keep": ["history.json"],
+        "notes": "0.1.0: tiles, on-screen keyboard, history, quick "
+                 "commands, safe allowlist only (no shell), SSH "
+                 "leszy key auth, Packages screen. External "
+                 "tools via Entware. See docs/narzedzia-cegly.md.",
+    },
+    {
         "id": "brickmesh", "name": "BrickMesh", "version": "1.0.0",
         "description": "MeshCore off-grid chat, GPS radar, "
                        "offline map, firmware flasher",

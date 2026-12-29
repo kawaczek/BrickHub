@@ -16,6 +16,7 @@ ICONS = {
     "brickrf": ((120, 40, 150), "chipwave"),
     "brickcsi": ((90, 60, 180), "wifi"),
     "brickesp": ((140, 40, 170), "chipwifi"),
+    "brickterm": ((30, 110, 90), "terminal"),
     "brickmesh": ((0, 120, 110), "nodes"),
     "brickarchive": ((110, 84, 40), "box"),
     "brickgps": ((190, 60, 40), "pin"),

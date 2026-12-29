@@ -14,8 +14,8 @@
    ],
    "notes": "1.5.5: BrickESP 0.1.0 in the catalog (35 apps), chip+Wi-Fi icon. 1.5.2: D-pad hat mode (ABS_HAT0X/Y -1/0/1) handled alongside ABS_X/Y. 1.5.1: cached app list and icons, redraw only on change, input poll blocks instead of spinning (was 98% CPU, D-pad felt dead). 1.5: app icons. Only BrickHub shows in Ports.",
    "url": "https://github.com/kawaczek/BrickHub/releases/download/v1.5.5/brickhub-1.5.5.zip",
-   "size": 88475,
-   "sha256": "b29628e9a9d10eddefd2b75d4d9c4c210a633d97a45f76d24e85e8edf40fe74f"
+   "size": 88521,
+   "sha256": "f604c4dce947d9a66524019282e185713c534df1a44ba7db5577139ca4082a40"
   },
   {
    "id": "brickled",
@@ -53,8 +53,8 @@
    ],
    "notes": "Offline map tiles (34 MB) are not in the package; contacts/channels stay on the device.",
    "url": "https://github.com/kawaczek/BrickHub/releases/download/v1.5.5/bricksdr-1.0.0.zip",
-   "size": 3286976,
-   "sha256": "97b52596ceea3d2fffd0c16a79937df5ff62eaf50fb11010d4046ef9a5db6d09"
+   "size": 4413852,
+   "sha256": "bf94be76238d843a71674c3398654e19fdc7fde2b8b706f1f64e4bea0eb0f848"
   },
   {
    "id": "brickrf",
@@ -104,6 +104,22 @@
    "url": "https://github.com/kawaczek/BrickHub/releases/download/v1.5.5/brickesp-0.1.0.zip",
    "size": 360234,
    "sha256": "22f606b229330416b4f755fb751c7ee46b7cd2ec2f459cc6fc9ef8e9b37745f8"
+  },
+  {
+   "id": "brickterm",
+   "name": "BrickTerm",
+   "version": "0.1.0",
+   "description": "Diagnostic terminal: safe local commands, SSH to leszy, installed packages list",
+   "install_dir": "brickterm",
+   "launcher_name": "BrickTerm.sh",
+   "launcher": "#!/bin/bash\n# brickterm.py for Ports (Trimui Brick / Knulli), installed by BrickHub.\ncd /userdata/system/apps/brickterm || exit 1\nexec python3 /userdata/system/apps/brickterm/brickterm.py >> /userdata/system/apps/brickterm/brickterm.log 2>&1\n",
+   "keep": [
+    "history.json"
+   ],
+   "notes": "0.1.0: tiles, on-screen keyboard, history, quick commands, safe allowlist only (no shell), SSH leszy key auth, Packages screen. External tools via Entware. See docs/narzedzia-cegly.md.",
+   "url": "https://github.com/kawaczek/BrickHub/releases/download/v1.5.5/brickterm-0.1.0.zip",
+   "size": 41008,
+   "sha256": "662cc05b001619b0fd3547f49ffa67bba317bd78b02bdf229f4dce948c78a38f"
   },
   {
    "id": "brickmesh",

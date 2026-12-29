@@ -1,0 +1,604 @@
+{
+ "name": "BrickHub catalog",
+ "apps": [
+  {
+   "id": "brickhub",
+   "name": "BrickHub",
+   "version": "1.5.5",
+   "description": "Tabs: favorites, installed, store; install and launch our apps",
+   "install_dir": "brickhub",
+   "launcher_name": "BrickHub.sh",
+   "launcher": "#!/bin/bash\n# brickhub.py for Ports (Trimui Brick / Knulli), installed by BrickHub.\ncd /userdata/system/apps/brickhub || exit 1\nexec python3 /userdata/system/apps/brickhub/brickhub.py >> /userdata/system/apps/brickhub/brickhub.log 2>&1\n",
+   "keep": [
+    "brickhub.log"
+   ],
+   "notes": "1.5.5: BrickESP 0.1.0 in the catalog (35 apps), chip+Wi-Fi icon. 1.5.2: D-pad hat mode (ABS_HAT0X/Y -1/0/1) handled alongside ABS_X/Y. 1.5.1: cached app list and icons, redraw only on change, input poll blocks instead of spinning (was 98% CPU, D-pad felt dead). 1.5: app icons. Only BrickHub shows in Ports.",
+   "url": "http://192.168.1.205:8899/packages/brickhub-1.5.5.zip",
+   "size": 88521,
+   "sha256": "f604c4dce947d9a66524019282e185713c534df1a44ba7db5577139ca4082a40"
+  },
+  {
+   "id": "brickled",
+   "name": "BrickLED",
+   "version": "1.0.1",
+   "description": "LED colors, brightness, effects, palettes and button assignments",
+   "install_dir": "brickled",
+   "launcher_name": "BrickLED.sh",
+   "launcher": "#!/bin/bash\n# brickled.py for Ports (Trimui Brick / Knulli), installed by BrickHub.\ncd /userdata/system/apps/brickled || exit 1\nexec python3 /userdata/system/apps/brickled/brickled.py >> /userdata/system/apps/brickled/brickled.log 2>&1\n",
+   "keep": [
+    "buttons.json",
+    "presets.json"
+   ],
+   "notes": "FN side switch still wins: silence = LEDs off plus mute.",
+   "url": "http://192.168.1.205:8899/packages/brickled-1.0.1.zip",
+   "size": 74211,
+   "sha256": "112c7cf59b5b7ff13814f3085f78ae1e0419a621bc9d0194a8823a6bb7e5fa4f"
+  },
+  {
+   "id": "bricksdr",
+   "name": "BrickSDR",
+   "version": "1.0.0",
+   "description": "RTL-SDR receiver: waterfall, audio, decoders, MeshCore, ADS-B map",
+   "install_dir": "rtlsdr",
+   "launcher_name": "BrickSDR.sh",
+   "launcher": "#!/bin/bash\n# bricksdr.py for Ports (Trimui Brick / Knulli), installed by BrickHub.\nexport LD_LIBRARY_PATH=/userdata/system/apps/rtlsdr/lib:$LD_LIBRARY_PATH\ncd /userdata/system/apps/rtlsdr || exit 1\nexec python3 /userdata/system/apps/rtlsdr/bricksdr.py >> /userdata/system/apps/rtlsdr/bricksdr.log 2>&1\n",
+   "keep": [
+    "meshcore-contacts.json",
+    "meshcore-channels.json",
+    "favorites.json",
+    "state.json",
+    "logs",
+    "recordings",
+    "maps"
+   ],
+   "notes": "Offline map tiles (34 MB) are not in the package; contacts/channels stay on the device.",
+   "url": "http://192.168.1.205:8899/packages/bricksdr-1.0.0.zip",
+   "size": 4413852,
+   "sha256": "bf94be76238d843a71674c3398654e19fdc7fde2b8b706f1f64e4bea0eb0f848"
+  },
+  {
+   "id": "brickrf",
+   "name": "BrickCC1101",
+   "version": "0.5.0",
+   "description": "Sub-GHz CC1101 Flipper-style: Read, RAW, Saved, Send, analyzer, rtl_433 sensors",
+   "install_dir": "brickrf",
+   "launcher_name": "BrickRF.sh",
+   "launcher": "#!/bin/bash\n# brickrf.py for Ports (Trimui Brick / Knulli), installed by BrickHub.\nexport PYTHONPATH=/userdata/system/apps/brickrf/lib:$PYTHONPATH\ncd /userdata/system/apps/brickrf || exit 1\nexec python3 /userdata/system/apps/brickrf/brickrf.py >> /userdata/system/apps/brickrf/brickrf.log 2>&1\n",
+   "keep": [
+    "captures",
+    "saved"
+   ],
+   "notes": "0.5.0: mega-app stage 1 look+animations - vector icon tiles with breathing selection, board/CC1101 status in header, Read RSSI bar + fresh-frame flash + radar, Analyzer live bars + peak hold + waterfall history + strongest marker, Send wave animation with repeat counter, optional confirmation beep in Settings (off default), screen fade transitions; animations throttled ~10fps, decode throttle kept. 0.4.4: Flipper-style rich signal screen (protocol/bits/freq/preset, Key, Yek bit-reversed, Sn/Btn, Te, GT Te*N, repeats, RSSI, last seen) with action tiles below; richer Read rows. 0.4.3: signals saved from Read are visible in Saved/Send again - the Princeton/EV1527 slash no longer creates a hidden captures/princeton/ subdir (safe filenames everywhere, startup migration flattens subdirs and rescues old-dir orphans, Saved/Send list recursively). 0.4.2: captures live outside the app dir (.brickhub/data) so Store updates never delete saved .sub files. 0.4.1: nRF24 removed from UI (menu/Help/status), dormant in firmware. 0.4.0: Read is a selectable signal list (one best protocol per frame, Princeton wins over CAME/SMC shadows), signal screen with Send/Save/Edit code/RAW/Delete tiles, hex editor, rolling display-only. 0.3.6: decode throttled to 4x/s, buffer capped 2000, shared decode results (0.3.5 hang fix). 0.3.5: static decoder library (CAME/Nice/Linear/HT12X/SMC5326/GateTX/Doitrand/PT2262, rolling recognition read-only). 0.3.4: Princeton/EV1527 decoder fixed (sync after bits, repeats), noise filter, AM270 default. 0.3.3: Read/RAW/Sensors auto-start listening like Flipper Sub-GHz Read (A pause/resume, start retry). 0.3.2: USB reconnect no longer fights over CDC interfaces (Errno 16/5), D-pad hat fix, lower CPU. 0.3.1: dedicated Send screen (transmit saved .sub x3, TX status). 0.3: Flipper-style screens, presets AM650/AM270/FM476/FM238, rtl_433 sensors, timing tuner, add manually. Simulator without the board.",
+   "url": "http://192.168.1.205:8899/packages/brickrf-0.5.0.zip",
+   "size": 389478,
+   "sha256": "545094b4a8d15732a06d16990b935ffcc04c9221dc24fe8fd7df5d062228b6bb"
+  },
+  {
+   "id": "brickcsi",
+   "name": "BrickCSI",
+   "version": "0.1.0",
+   "description": "WiFi CSI motion/presence sensing on the ESP32-S3 board (firmware 0.3.0), on demand only",
+   "install_dir": "brickcsi",
+   "launcher_name": "BrickCSI.sh",
+   "launcher": "#!/bin/bash\n# brickcsi.py for Ports (Trimui Brick / Knulli), installed by BrickHub.\nexport PYTHONPATH=/userdata/system/apps/brickcsi/lib:$PYTHONPATH\ncd /userdata/system/apps/brickcsi || exit 1\nexec python3 /userdata/system/apps/brickcsi/brickcsi.py >> /userdata/system/apps/brickcsi/brickcsi.log 2>&1\n",
+   "keep": [
+    "settings.json"
+   ],
+   "notes": "0.1.0: Start/Stop CSI only on demand, live motion graph + PRESENT/CLEAR, Settings with SSID scan, on-screen keyboard, channel/ping/threshold; password in settings.json chmod 600 on device only. Needs board firmware 0.3.0; simulator otherwise.",
+   "url": "http://192.168.1.205:8899/packages/brickcsi-0.1.0.zip",
+   "size": 310295,
+   "sha256": "cbf2df579dfac4895d24e7b3bbd7264047bb0d2644cf7d2f9d1453d149206f4e"
+  },
+  {
+   "id": "brickesp",
+   "name": "BrickESP",
+   "version": "0.1.0",
+   "description": "ESP32-S3 board toolbox (firmware 0.4.0): BLE/Wi-Fi scan, LED, temperature, OTA, ESP-NOW chat, on demand only",
+   "install_dir": "brickesp",
+   "launcher_name": "BrickESP.sh",
+   "launcher": "#!/bin/bash\n# brickesp.py for Ports (Trimui Brick / Knulli), installed by BrickHub.\nexport PYTHONPATH=/userdata/system/apps/brickesp/lib:$PYTHONPATH\ncd /userdata/system/apps/brickesp || exit 1\nexec python3 /userdata/system/apps/brickesp/brickesp.py >> /userdata/system/apps/brickesp/brickesp.log 2>&1\n",
+   "keep": [
+    "settings.json"
+   ],
+   "notes": "0.1.0: BLE/Wi-Fi scan with channel load chart, board LED presets/modes, temperature stream, OTA update (two-step confirm), ESP-NOW chat; everything only on explicit Start. OTA password in settings.json chmod 600 on device only. Needs board firmware 0.4.0; labeled SIMULATOR otherwise. Board LED pin GPIO48 not yet verified on hardware.",
+   "url": "http://192.168.1.205:8899/packages/brickesp-0.1.0.zip",
+   "size": 360234,
+   "sha256": "22f606b229330416b4f755fb751c7ee46b7cd2ec2f459cc6fc9ef8e9b37745f8"
+  },
+  {
+   "id": "brickterm",
+   "name": "BrickTerm",
+   "version": "0.1.0",
+   "description": "Diagnostic terminal: safe local commands, SSH to leszy, installed packages list",
+   "install_dir": "brickterm",
+   "launcher_name": "BrickTerm.sh",
+   "launcher": "#!/bin/bash\n# brickterm.py for Ports (Trimui Brick / Knulli), installed by BrickHub.\ncd /userdata/system/apps/brickterm || exit 1\nexec python3 /userdata/system/apps/brickterm/brickterm.py >> /userdata/system/apps/brickterm/brickterm.log 2>&1\n",
+   "keep": [
+    "history.json"
+   ],
+   "notes": "0.1.0: tiles, on-screen keyboard, history, quick commands, safe allowlist only (no shell), SSH leszy key auth, Packages screen. External tools via Entware. See docs/narzedzia-cegly.md.",
+   "url": "http://192.168.1.205:8899/packages/brickterm-0.1.0.zip",
+   "size": 41008,
+   "sha256": "662cc05b001619b0fd3547f49ffa67bba317bd78b02bdf229f4dce948c78a38f"
+  },
+  {
+   "id": "brickmesh",
+   "name": "BrickMesh",
+   "version": "1.0.0",
+   "description": "MeshCore off-grid chat, GPS radar, offline map, firmware flasher",
+   "install_dir": "BrickMesh",
+   "launcher_name": "BrickMesh.sh",
+   "launcher": "#!/bin/bash\n# BrickMesh for Ports, installed by BrickHub.\nexec /bin/sh /userdata/system/apps/BrickMesh/launch.sh\n",
+   "keep": [
+    "settings.json",
+    "ble_config.json",
+    "chat_history.json",
+    "contacts_import.txt",
+    "tiles",
+    "lib",
+    "firmware"
+   ],
+   "notes": "Code only: the big lib/, firmware/ and tiles/ folders stay on the device (keep list) and are not in the package.",
+   "url": "http://192.168.1.205:8899/packages/brickmesh-1.0.0.zip",
+   "size": 357901,
+   "sha256": "e6b99dd7c1b4fffc458ec8f89ebab41592fe6b0fbd9c4dcd93067d31fdfc96b6"
+  },
+  {
+   "id": "brickarchive",
+   "name": "BrickArchive",
+   "version": "2.2.0",
+   "description": "Archive.org, Homebrew Hub and MAMEDev game browser and downloader",
+   "install_dir": "BrickArchive",
+   "launcher_name": "BrickArchive.sh",
+   "launcher": "#!/bin/bash\n# brickarchive.py for Ports (Trimui Brick / Knulli), installed by BrickHub.\ncd /userdata/system/apps/BrickArchive || exit 1\nexec python3 /userdata/system/apps/BrickArchive/brickarchive.py >> /userdata/system/apps/BrickArchive/brickarchive.log 2>&1\n",
+   "keep": [
+    ".ia_auth.json",
+    "brickarchive.log"
+   ],
+   "notes": "2.1: list scrolling fixed (highlight always visible), every result shows system, source, size and roms/<system>; Y opens details with year and description.",
+   "url": "http://192.168.1.205:8899/packages/brickarchive-2.2.0.zip",
+   "size": 125482,
+   "sha256": "147b5aba8da1b2c72e8908ff8f97dee59332c2ed91055a8b9cf5e66c0064fab3"
+  },
+  {
+   "id": "brickgps",
+   "name": "BrickGPS",
+   "version": "1.1.0",
+   "description": "u-blox USB GPS: live position, map, background track logger",
+   "install_dir": "BrickGPS",
+   "launcher_name": "BrickGPS.sh",
+   "launcher": "#!/bin/bash\n# BrickGPS for Ports, installed by BrickHub.\nexec /bin/sh /userdata/system/apps/BrickGPS/launch.sh\n",
+   "keep": [
+    "tracks",
+    "tiles",
+    "brickgps.log"
+   ],
+   "notes": "Needs a u-blox USB GPS; tracks and map tiles stay on the device. Exit is SELECT+START (or hold MENU 2 s).",
+   "url": "http://192.168.1.205:8899/packages/brickgps-1.1.0.zip",
+   "size": 43058,
+   "sha256": "fd19d35aec7b8e956b034dc8c5f8cb7610e25d3c1eb54bb77d0f008197f95fff"
+  },
+  {
+   "id": "brickclock",
+   "name": "BrickClock",
+   "version": "1.3.0",
+   "description": "Desk clock, weather and MZK departures",
+   "install_dir": "BrickClock",
+   "launcher_name": "BrickClock.sh",
+   "launcher": "#!/bin/bash\n# brickclock.py for Ports (Trimui Brick / Knulli), installed by BrickHub.\ncd /userdata/system/apps/BrickClock || exit 1\nexec python3 /userdata/system/apps/BrickClock/brickclock.py >> /userdata/system/apps/BrickClock/brickclock.log 2>&1\n",
+   "keep": [
+    "transit_config.json",
+    "stops_cache.json",
+    "brickclock.log"
+   ],
+   "notes": "1.2.1: departures start from the next future course; past courses dropped, after-midnight courses sorted as tomorrow (was: morning courses shown first). 1.3: full audit - real data only, no fake/simulated values, honest source and connection status, real battery/WiFi in header. 1.2: data-source info + visible connection indicator; BrickClock stop picker with favorites/search. 1.1: readable fonts (16-32 px), layouts rebuilt. Former BrickDeck module, now its own app. Tile menu, MENU back to tiles, exit SELECT+START (or hold MENU 2 s).",
+   "url": "http://192.168.1.205:8899/packages/brickclock-1.3.0.zip",
+   "size": 174157,
+   "sha256": "1d81b4c73a035679ea40e67e936175a2bef27644379d7df0441a08ad1f8607f9"
+  },
+  {
+   "id": "bricktransit",
+   "name": "BrickTransit",
+   "version": "1.3.0",
+   "description": "Gorzow live transit map, vehicles on GPS",
+   "install_dir": "BrickTransit",
+   "launcher_name": "BrickTransit.sh",
+   "launcher": "#!/bin/bash\n# bricktransit.py for Ports (Trimui Brick / Knulli), installed by BrickHub.\ncd /userdata/system/apps/BrickTransit || exit 1\nexec python3 /userdata/system/apps/BrickTransit/bricktransit.py >> /userdata/system/apps/BrickTransit/bricktransit.log 2>&1\n",
+   "keep": [
+    "transit_config.json",
+    "bricktransit.log"
+   ],
+   "notes": "1.2.1: rebuilt with the BrickClock departure-order fix. 1.3: full audit - real data only, no fake/simulated values, honest source and connection status, real battery/WiFi in header. 1.2: data-source info + visible connection indicator; BrickClock stop picker with favorites/search. 1.1: readable fonts (16-32 px), layouts rebuilt. Former BrickDeck module, now its own app. Tile menu, MENU back to tiles, exit SELECT+START (or hold MENU 2 s).",
+   "url": "http://192.168.1.205:8899/packages/bricktransit-1.3.0.zip",
+   "size": 157445,
+   "sha256": "941d164f6351e0fcb2e86d0807f609c709f41fcce3ceb4b8ac6b6093363348c0"
+  },
+  {
+   "id": "brickrain",
+   "name": "BrickRain",
+   "version": "1.3.0",
+   "description": "Pixel weather scene, Open-Meteo (not a radar)",
+   "install_dir": "BrickRain",
+   "launcher_name": "BrickRain.sh",
+   "launcher": "#!/bin/bash\n# brickrain.py for Ports (Trimui Brick / Knulli), installed by BrickHub.\ncd /userdata/system/apps/BrickRain || exit 1\nexec python3 /userdata/system/apps/BrickRain/brickrain.py >> /userdata/system/apps/BrickRain/brickrain.log 2>&1\n",
+   "keep": [
+    "brickrain.log"
+   ],
+   "notes": "1.3: full audit - real data only, no fake/simulated values, honest source and connection status, real battery/WiFi in header. 1.2: data-source info + visible connection indicator; BrickClock stop picker with favorites/search. 1.1: readable fonts (16-32 px), layouts rebuilt. Former BrickDeck module, now its own app. Tile menu, MENU back to tiles, exit SELECT+START (or hold MENU 2 s).",
+   "url": "http://192.168.1.205:8899/packages/brickrain-1.3.0.zip",
+   "size": 175391,
+   "sha256": "5666f1c973c39be6f9630503909fe15bb09bcfd50127f10a5af4a930d4a3614f"
+  },
+  {
+   "id": "brickair",
+   "name": "BrickAir",
+   "version": "1.3.0",
+   "description": "Aircraft ADS-B and ISS position",
+   "install_dir": "BrickAir",
+   "launcher_name": "BrickAir.sh",
+   "launcher": "#!/bin/bash\n# brickair.py for Ports (Trimui Brick / Knulli), installed by BrickHub.\ncd /userdata/system/apps/BrickAir || exit 1\nexec python3 /userdata/system/apps/BrickAir/brickair.py >> /userdata/system/apps/BrickAir/brickair.log 2>&1\n",
+   "keep": [
+    "brickair.log"
+   ],
+   "notes": "1.3: full audit - real data only, no fake/simulated values, honest source and connection status, real battery/WiFi in header. 1.2: data-source info + visible connection indicator; BrickClock stop picker with favorites/search. 1.1: readable fonts (16-32 px), layouts rebuilt. Former BrickDeck module, now its own app. Tile menu, MENU back to tiles, exit SELECT+START (or hold MENU 2 s).",
+   "url": "http://192.168.1.205:8899/packages/brickair-1.3.0.zip",
+   "size": 212770,
+   "sha256": "6635bb6e87d0f7820af54ba07bea0a225b6a4427d51b2260f7c05c0a158d38c6"
+  },
+  {
+   "id": "brickmarine",
+   "name": "BrickMarine",
+   "version": "1.3.0",
+   "description": "Ships AIS live, Digitraffic Finland",
+   "install_dir": "BrickMarine",
+   "launcher_name": "BrickMarine.sh",
+   "launcher": "#!/bin/bash\n# brickmarine.py for Ports (Trimui Brick / Knulli), installed by BrickHub.\ncd /userdata/system/apps/BrickMarine || exit 1\nexec python3 /userdata/system/apps/BrickMarine/brickmarine.py >> /userdata/system/apps/BrickMarine/brickmarine.log 2>&1\n",
+   "keep": [
+    "brickmarine.log"
+   ],
+   "notes": "1.3: full audit - real data only, no fake/simulated values, honest source and connection status, real battery/WiFi in header. 1.2: data-source info + visible connection indicator; BrickClock stop picker with favorites/search. 1.1: readable fonts (16-32 px), layouts rebuilt. Former BrickDeck module, now its own app. Tile menu, MENU back to tiles, exit SELECT+START (or hold MENU 2 s).",
+   "url": "http://192.168.1.205:8899/packages/brickmarine-1.3.0.zip",
+   "size": 155725,
+   "sha256": "cc675366194587fcd490c23836144e05fe20f170eb353a529e72d554f5d72df9"
+  },
+  {
+   "id": "brickblitz",
+   "name": "BrickBlitz",
+   "version": "1.3.0",
+   "description": "Lightning strikes radar (Blitzortung)",
+   "install_dir": "BrickBlitz",
+   "launcher_name": "BrickBlitz.sh",
+   "launcher": "#!/bin/bash\n# brickblitz.py for Ports (Trimui Brick / Knulli), installed by BrickHub.\ncd /userdata/system/apps/BrickBlitz || exit 1\nexec python3 /userdata/system/apps/BrickBlitz/brickblitz.py >> /userdata/system/apps/BrickBlitz/brickblitz.log 2>&1\n",
+   "keep": [
+    "brickblitz.log"
+   ],
+   "notes": "1.3: full audit - real data only, no fake/simulated values, honest source and connection status, real battery/WiFi in header. 1.2: data-source info + visible connection indicator; BrickClock stop picker with favorites/search. 1.1: readable fonts (16-32 px), layouts rebuilt. Former BrickDeck module, now its own app. Tile menu, MENU back to tiles, exit SELECT+START (or hold MENU 2 s).",
+   "url": "http://192.168.1.205:8899/packages/brickblitz-1.3.0.zip",
+   "size": 154212,
+   "sha256": "b23c0f82968fd3a73796479e3aad852eee76eea0d3254698b4d159302862e8a9"
+  },
+  {
+   "id": "bricksky",
+   "name": "BrickSky",
+   "version": "1.3.0",
+   "description": "Planetarium and current ISS position",
+   "install_dir": "BrickSky",
+   "launcher_name": "BrickSky.sh",
+   "launcher": "#!/bin/bash\n# bricksky.py for Ports (Trimui Brick / Knulli), installed by BrickHub.\ncd /userdata/system/apps/BrickSky || exit 1\nexec python3 /userdata/system/apps/BrickSky/bricksky.py >> /userdata/system/apps/BrickSky/bricksky.log 2>&1\n",
+   "keep": [
+    "bricksky.log"
+   ],
+   "notes": "1.3: full audit - real data only, no fake/simulated values, honest source and connection status, real battery/WiFi in header. 1.2: data-source info + visible connection indicator; BrickClock stop picker with favorites/search. 1.1: readable fonts (16-32 px), layouts rebuilt. Former BrickDeck module, now its own app. Tile menu, MENU back to tiles, exit SELECT+START (or hold MENU 2 s).",
+   "url": "http://192.168.1.205:8899/packages/bricksky-1.3.0.zip",
+   "size": 153667,
+   "sha256": "d44be24de61ff42231b2605d01945a8e05210f72b2fd57a207023e60431c1d96"
+  },
+  {
+   "id": "brickspace",
+   "name": "BrickSpace",
+   "version": "1.3.0",
+   "description": "NOAA space weather and aurora",
+   "install_dir": "BrickSpace",
+   "launcher_name": "BrickSpace.sh",
+   "launcher": "#!/bin/bash\n# brickspace.py for Ports (Trimui Brick / Knulli), installed by BrickHub.\ncd /userdata/system/apps/BrickSpace || exit 1\nexec python3 /userdata/system/apps/BrickSpace/brickspace.py >> /userdata/system/apps/BrickSpace/brickspace.log 2>&1\n",
+   "keep": [
+    "brickspace.log"
+   ],
+   "notes": "1.3: full audit - real data only, no fake/simulated values, honest source and connection status, real battery/WiFi in header. 1.2: data-source info + visible connection indicator; BrickClock stop picker with favorites/search. 1.1: readable fonts (16-32 px), layouts rebuilt. Former BrickDeck module, now its own app. Tile menu, MENU back to tiles, exit SELECT+START (or hold MENU 2 s).",
+   "url": "http://192.168.1.205:8899/packages/brickspace-1.3.0.zip",
+   "size": 154055,
+   "sha256": "981226a80eeb01b210780d7a601cd49da90f369689dbd95e34910f05f06dc9b8"
+  },
+  {
+   "id": "brickcrypto",
+   "name": "BrickCrypto",
+   "version": "1.3.0",
+   "description": "Cipher and Enigma lab",
+   "install_dir": "BrickCrypto",
+   "launcher_name": "BrickCrypto.sh",
+   "launcher": "#!/bin/bash\n# brickcrypto.py for Ports (Trimui Brick / Knulli), installed by BrickHub.\ncd /userdata/system/apps/BrickCrypto || exit 1\nexec python3 /userdata/system/apps/BrickCrypto/brickcrypto.py >> /userdata/system/apps/BrickCrypto/brickcrypto.log 2>&1\n",
+   "keep": [
+    "brickcrypto.log"
+   ],
+   "notes": "1.3: full audit - real data only, no fake/simulated values, honest source and connection status, real battery/WiFi in header. 1.2: data-source info + visible connection indicator; BrickClock stop picker with favorites/search. 1.1: readable fonts (16-32 px), layouts rebuilt. Former BrickDeck module, now its own app. Tile menu, MENU back to tiles, exit SELECT+START (or hold MENU 2 s).",
+   "url": "http://192.168.1.205:8899/packages/brickcrypto-1.3.0.zip",
+   "size": 153236,
+   "sha256": "2563291468e1a289793a717f34e4a0b432c2ffdd318355bee9c0d7925f533414"
+  },
+  {
+   "id": "brickseismo",
+   "name": "BrickSeismo",
+   "version": "1.3.0",
+   "description": "Earthquakes USGS live",
+   "install_dir": "BrickSeismo",
+   "launcher_name": "BrickSeismo.sh",
+   "launcher": "#!/bin/bash\n# brickseismo.py for Ports (Trimui Brick / Knulli), installed by BrickHub.\ncd /userdata/system/apps/BrickSeismo || exit 1\nexec python3 /userdata/system/apps/BrickSeismo/brickseismo.py >> /userdata/system/apps/BrickSeismo/brickseismo.log 2>&1\n",
+   "keep": [
+    "brickseismo.log"
+   ],
+   "notes": "1.3: full audit - real data only, no fake/simulated values, honest source and connection status, real battery/WiFi in header. 1.2: data-source info + visible connection indicator; BrickClock stop picker with favorites/search. 1.1: readable fonts (16-32 px), layouts rebuilt. Former BrickDeck module, now its own app. Tile menu, MENU back to tiles, exit SELECT+START (or hold MENU 2 s).",
+   "url": "http://192.168.1.205:8899/packages/brickseismo-1.3.0.zip",
+   "size": 149963,
+   "sha256": "1396c751e31f1c573fb953aab9d12b9a3aa11e338e3771fac23202fdd6385ce7"
+  },
+  {
+   "id": "bricksurvival",
+   "name": "BrickSurvival",
+   "version": "1.3.0",
+   "description": "Survival and off-grid manual",
+   "install_dir": "BrickSurvival",
+   "launcher_name": "BrickSurvival.sh",
+   "launcher": "#!/bin/bash\n# bricksurvival.py for Ports (Trimui Brick / Knulli), installed by BrickHub.\ncd /userdata/system/apps/BrickSurvival || exit 1\nexec python3 /userdata/system/apps/BrickSurvival/bricksurvival.py >> /userdata/system/apps/BrickSurvival/bricksurvival.log 2>&1\n",
+   "keep": [
+    "data/survival/custom",
+    "bricksurvival.log"
+   ],
+   "notes": "1.3: full audit - real data only, no fake/simulated values, honest source and connection status, real battery/WiFi in header. 1.2: data-source info + visible connection indicator; BrickClock stop picker with favorites/search. 1.1: readable fonts (16-32 px), layouts rebuilt. Former BrickDeck module, now its own app. Tile menu, MENU back to tiles, exit SELECT+START (or hold MENU 2 s).",
+   "url": "http://192.168.1.205:8899/packages/bricksurvival-1.3.0.zip",
+   "size": 189539,
+   "sha256": "8dafda009abe91e1bc2962f655dfea6b5c65ea75a456919aab98f908bc054357"
+  },
+  {
+   "id": "brickflipper",
+   "name": "BrickFlipper",
+   "version": "1.3.0",
+   "description": "Flipper Zero companion screen",
+   "install_dir": "BrickFlipper",
+   "launcher_name": "BrickFlipper.sh",
+   "launcher": "#!/bin/bash\n# brickflipper.py for Ports (Trimui Brick / Knulli), installed by BrickHub.\ncd /userdata/system/apps/BrickFlipper || exit 1\nexec python3 /userdata/system/apps/BrickFlipper/brickflipper.py >> /userdata/system/apps/BrickFlipper/brickflipper.log 2>&1\n",
+   "keep": [
+    "brickflipper.log"
+   ],
+   "notes": "1.3: full audit - real data only, no fake/simulated values, honest source and connection status, real battery/WiFi in header. 1.2: data-source info + visible connection indicator; BrickClock stop picker with favorites/search. 1.1: readable fonts (16-32 px), layouts rebuilt. Former BrickDeck module, now its own app. Tile menu, MENU back to tiles, exit SELECT+START (or hold MENU 2 s).",
+   "url": "http://192.168.1.205:8899/packages/brickflipper-1.3.0.zip",
+   "size": 151890,
+   "sha256": "21ffc02c4626515176e9b3f2ce18b1a0763ce26bdf4f2a53f8512d63b41eb0d3"
+  },
+  {
+   "id": "brickpwngotchi",
+   "name": "BrickPwngotchi",
+   "version": "1.3.0",
+   "description": "Pwnagotchi companion screen",
+   "install_dir": "BrickPwngotchi",
+   "launcher_name": "BrickPwngotchi.sh",
+   "launcher": "#!/bin/bash\n# brickpwngotchi.py for Ports (Trimui Brick / Knulli), installed by BrickHub.\ncd /userdata/system/apps/BrickPwngotchi || exit 1\nexec python3 /userdata/system/apps/BrickPwngotchi/brickpwngotchi.py >> /userdata/system/apps/BrickPwngotchi/brickpwngotchi.log 2>&1\n",
+   "keep": [
+    "brickpwngotchi.log"
+   ],
+   "notes": "1.3: full audit - real data only, no fake/simulated values, honest source and connection status, real battery/WiFi in header. 1.2: data-source info + visible connection indicator; BrickClock stop picker with favorites/search. 1.1: readable fonts (16-32 px), layouts rebuilt. Former BrickDeck module, now its own app. Tile menu, MENU back to tiles, exit SELECT+START (or hold MENU 2 s).",
+   "url": "http://192.168.1.205:8899/packages/brickpwngotchi-1.3.0.zip",
+   "size": 143433,
+   "sha256": "81d5f9c5a0cd84ce5befcf7d83651d902e6bb93fbd56419c111000b37147042b"
+  },
+  {
+   "id": "brickradio",
+   "name": "BrickRadio",
+   "version": "1.3.0",
+   "description": "Internet radio, real PCM level meter",
+   "install_dir": "BrickRadio",
+   "launcher_name": "BrickRadio.sh",
+   "launcher": "#!/bin/bash\n# brickradio.py for Ports (Trimui Brick / Knulli), installed by BrickHub.\ncd /userdata/system/apps/BrickRadio || exit 1\nexec python3 /userdata/system/apps/BrickRadio/brickradio.py >> /userdata/system/apps/BrickRadio/brickradio.log 2>&1\n",
+   "keep": [
+    "brickradio.log"
+   ],
+   "notes": "1.3: full audit - real data only, no fake/simulated values, honest source and connection status, real battery/WiFi in header. 1.2: data-source info + visible connection indicator; BrickClock stop picker with favorites/search. 1.1: readable fonts (16-32 px), layouts rebuilt. Former BrickDeck module, now its own app. Tile menu, MENU back to tiles, exit SELECT+START (or hold MENU 2 s).",
+   "url": "http://192.168.1.205:8899/packages/brickradio-1.3.0.zip",
+   "size": 153617,
+   "sha256": "2c52e9046d91f2bb61e968226c5b145870ef3f91ab73e787542468217ce8d56c"
+  },
+  {
+   "id": "bricknetscan",
+   "name": "BrickNetScan",
+   "version": "1.3.0",
+   "description": "LAN discovery and port recon",
+   "install_dir": "BrickNetScan",
+   "launcher_name": "BrickNetScan.sh",
+   "launcher": "#!/bin/bash\n# bricknetscan.py for Ports (Trimui Brick / Knulli), installed by BrickHub.\ncd /userdata/system/apps/BrickNetScan || exit 1\nexec python3 /userdata/system/apps/BrickNetScan/bricknetscan.py >> /userdata/system/apps/BrickNetScan/bricknetscan.log 2>&1\n",
+   "keep": [
+    "bricknetscan.log"
+   ],
+   "notes": "1.3: full audit - real data only, no fake/simulated values, honest source and connection status, real battery/WiFi in header. 1.2: data-source info + visible connection indicator; BrickClock stop picker with favorites/search. 1.1: readable fonts (16-32 px), layouts rebuilt. Former BrickDeck module, now its own app. Tile menu, MENU back to tiles, exit SELECT+START (or hold MENU 2 s).",
+   "url": "http://192.168.1.205:8899/packages/bricknetscan-1.3.0.zip",
+   "size": 158546,
+   "sha256": "34e909288a63b3b81dcc472231a47ef855792a2b98cbff617f3f887139ddf628"
+  },
+  {
+   "id": "brickradar",
+   "name": "BrickRadar",
+   "version": "1.3.0",
+   "description": "BLE devices radar",
+   "install_dir": "BrickRadar",
+   "launcher_name": "BrickRadar.sh",
+   "launcher": "#!/bin/bash\n# brickradar.py for Ports (Trimui Brick / Knulli), installed by BrickHub.\ncd /userdata/system/apps/BrickRadar || exit 1\nexec python3 /userdata/system/apps/BrickRadar/brickradar.py >> /userdata/system/apps/BrickRadar/brickradar.log 2>&1\n",
+   "keep": [
+    "brickradar.log"
+   ],
+   "notes": "1.3: full audit - real data only, no fake/simulated values, honest source and connection status, real battery/WiFi in header. 1.2: data-source info + visible connection indicator; BrickClock stop picker with favorites/search. 1.1: readable fonts (16-32 px), layouts rebuilt. Former BrickDeck module, now its own app. Tile menu, MENU back to tiles, exit SELECT+START (or hold MENU 2 s).",
+   "url": "http://192.168.1.205:8899/packages/brickradar-1.3.0.zip",
+   "size": 146079,
+   "sha256": "1cc0ce0521974e1dd1509df526cc219c465aef054b423a3c0347e8480db37f73"
+  },
+  {
+   "id": "brickwifi",
+   "name": "BrickWiFi",
+   "version": "1.3.0",
+   "description": "Wi-Fi scan and channel occupancy",
+   "install_dir": "BrickWiFi",
+   "launcher_name": "BrickWiFi.sh",
+   "launcher": "#!/bin/bash\n# brickwifi.py for Ports (Trimui Brick / Knulli), installed by BrickHub.\ncd /userdata/system/apps/BrickWiFi || exit 1\nexec python3 /userdata/system/apps/BrickWiFi/brickwifi.py >> /userdata/system/apps/BrickWiFi/brickwifi.log 2>&1\n",
+   "keep": [
+    "brickwifi.log"
+   ],
+   "notes": "1.3: full audit - real data only, no fake/simulated values, honest source and connection status, real battery/WiFi in header. 1.2: data-source info + visible connection indicator; BrickClock stop picker with favorites/search. 1.1: readable fonts (16-32 px), layouts rebuilt. Former BrickDeck module, now its own app. Tile menu, MENU back to tiles, exit SELECT+START (or hold MENU 2 s).",
+   "url": "http://192.168.1.205:8899/packages/brickwifi-1.3.0.zip",
+   "size": 144212,
+   "sha256": "6248bae6b38fc44bf5069a815202628b07f3aad3d71858834b2ae493599c9019"
+  },
+  {
+   "id": "brickpinouts",
+   "name": "BrickPinouts",
+   "version": "1.3.0",
+   "description": "Hardware pinouts cheat-sheet",
+   "install_dir": "BrickPinouts",
+   "launcher_name": "BrickPinouts.sh",
+   "launcher": "#!/bin/bash\n# brickpinouts.py for Ports (Trimui Brick / Knulli), installed by BrickHub.\ncd /userdata/system/apps/BrickPinouts || exit 1\nexec python3 /userdata/system/apps/BrickPinouts/brickpinouts.py >> /userdata/system/apps/BrickPinouts/brickpinouts.log 2>&1\n",
+   "keep": [
+    "brickpinouts.log"
+   ],
+   "notes": "1.3: full audit - real data only, no fake/simulated values, honest source and connection status, real battery/WiFi in header. 1.2: data-source info + visible connection indicator; BrickClock stop picker with favorites/search. 1.1: readable fonts (16-32 px), layouts rebuilt. Former BrickDeck module, now its own app. Tile menu, MENU back to tiles, exit SELECT+START (or hold MENU 2 s).",
+   "url": "http://192.168.1.205:8899/packages/brickpinouts-1.3.0.zip",
+   "size": 155740,
+   "sha256": "09d86352611546228a419edb355afba87bb6e9a45d23e33bf9c13e3dcf4389b6"
+  },
+  {
+   "id": "brickcalc",
+   "name": "BrickCalc",
+   "version": "1.3.0",
+   "description": "CIDR, subnet and hacker utils",
+   "install_dir": "BrickCalc",
+   "launcher_name": "BrickCalc.sh",
+   "launcher": "#!/bin/bash\n# brickcalc.py for Ports (Trimui Brick / Knulli), installed by BrickHub.\ncd /userdata/system/apps/BrickCalc || exit 1\nexec python3 /userdata/system/apps/BrickCalc/brickcalc.py >> /userdata/system/apps/BrickCalc/brickcalc.log 2>&1\n",
+   "keep": [
+    "brickcalc.log"
+   ],
+   "notes": "1.3: full audit - real data only, no fake/simulated values, honest source and connection status, real battery/WiFi in header. 1.2: data-source info + visible connection indicator; BrickClock stop picker with favorites/search. 1.1: readable fonts (16-32 px), layouts rebuilt. Former BrickDeck module, now its own app. Tile menu, MENU back to tiles, exit SELECT+START (or hold MENU 2 s).",
+   "url": "http://192.168.1.205:8899/packages/brickcalc-1.3.0.zip",
+   "size": 155169,
+   "sha256": "23949f9cbe771b23fdd0a0d377c164cb8c42c89669a1f17340e46c072849aaaa"
+  },
+  {
+   "id": "brickqr",
+   "name": "BrickQR",
+   "version": "1.3.0",
+   "description": "QR and barcode generator",
+   "install_dir": "BrickQR",
+   "launcher_name": "BrickQR.sh",
+   "launcher": "#!/bin/bash\n# brickqr.py for Ports (Trimui Brick / Knulli), installed by BrickHub.\ncd /userdata/system/apps/BrickQR || exit 1\nexec python3 /userdata/system/apps/BrickQR/brickqr.py >> /userdata/system/apps/BrickQR/brickqr.log 2>&1\n",
+   "keep": [
+    "brickqr.log"
+   ],
+   "notes": "1.3: full audit - real data only, no fake/simulated values, honest source and connection status, real battery/WiFi in header. 1.2: data-source info + visible connection indicator; BrickClock stop picker with favorites/search. 1.1: readable fonts (16-32 px), layouts rebuilt. Former BrickDeck module, now its own app. Tile menu, MENU back to tiles, exit SELECT+START (or hold MENU 2 s).",
+   "url": "http://192.168.1.205:8899/packages/brickqr-1.3.0.zip",
+   "size": 150384,
+   "sha256": "cdcded992a697188ebaaba1f0db79e40162b95d7b4af527c1b879bb6a44d9db0"
+  },
+  {
+   "id": "bricksandbox",
+   "name": "BrickSandbox",
+   "version": "1.3.0",
+   "description": "Powder and physics sandbox",
+   "install_dir": "BrickSandbox",
+   "launcher_name": "BrickSandbox.sh",
+   "launcher": "#!/bin/bash\n# bricksandbox.py for Ports (Trimui Brick / Knulli), installed by BrickHub.\ncd /userdata/system/apps/BrickSandbox || exit 1\nexec python3 /userdata/system/apps/BrickSandbox/bricksandbox.py >> /userdata/system/apps/BrickSandbox/bricksandbox.log 2>&1\n",
+   "keep": [
+    "bricksandbox.log"
+   ],
+   "notes": "1.3: full audit - real data only, no fake/simulated values, honest source and connection status, real battery/WiFi in header. 1.2: data-source info + visible connection indicator; BrickClock stop picker with favorites/search. 1.1: readable fonts (16-32 px), layouts rebuilt. Former BrickDeck module, now its own app. Tile menu, MENU back to tiles, exit SELECT+START (or hold MENU 2 s).",
+   "url": "http://192.168.1.205:8899/packages/bricksandbox-1.3.0.zip",
+   "size": 149000,
+   "sha256": "e1efbe63f0ca18ea6b0564bdbff6195b5f05e41cead0313e59f41a77f106c4c8"
+  },
+  {
+   "id": "brickhass",
+   "name": "BrickHass",
+   "version": "1.3.0",
+   "description": "Home Assistant controller (needs your HA)",
+   "install_dir": "BrickHass",
+   "launcher_name": "BrickHass.sh",
+   "launcher": "#!/bin/bash\n# brickhass.py for Ports (Trimui Brick / Knulli), installed by BrickHub.\ncd /userdata/system/apps/BrickHass || exit 1\nexec python3 /userdata/system/apps/BrickHass/brickhass.py >> /userdata/system/apps/BrickHass/brickhass.log 2>&1\n",
+   "keep": [
+    "transit_config.json",
+    "brickhass.log"
+   ],
+   "notes": "1.3: full audit - real data only, no fake/simulated values, honest source and connection status, real battery/WiFi in header. 1.2: data-source info + visible connection indicator; BrickClock stop picker with favorites/search. 1.1: readable fonts (16-32 px), layouts rebuilt. Former BrickDeck module, now its own app. Tile menu, MENU back to tiles, exit SELECT+START (or hold MENU 2 s).",
+   "url": "http://192.168.1.205:8899/packages/brickhass-1.3.0.zip",
+   "size": 151245,
+   "sha256": "7b404f2b89029fc430fc959130ce7ec54b77257513089548c5195a031fd509ba"
+  },
+  {
+   "id": "brickuart",
+   "name": "BrickUART",
+   "version": "1.3.0",
+   "description": "UART serial monitor",
+   "install_dir": "BrickUART",
+   "launcher_name": "BrickUART.sh",
+   "launcher": "#!/bin/bash\n# brickuart.py for Ports (Trimui Brick / Knulli), installed by BrickHub.\ncd /userdata/system/apps/BrickUART || exit 1\nexec python3 /userdata/system/apps/BrickUART/brickuart.py >> /userdata/system/apps/BrickUART/brickuart.log 2>&1\n",
+   "keep": [
+    "brickuart.log"
+   ],
+   "notes": "1.3: full audit - real data only, no fake/simulated values, honest source and connection status, real battery/WiFi in header. 1.2: data-source info + visible connection indicator; BrickClock stop picker with favorites/search. 1.1: readable fonts (16-32 px), layouts rebuilt. Former BrickDeck module, now its own app. Tile menu, MENU back to tiles, exit SELECT+START (or hold MENU 2 s).",
+   "url": "http://192.168.1.205:8899/packages/brickuart-1.3.0.zip",
+   "size": 145148,
+   "sha256": "b1436da40b1f5cee0ea6758245f80938c5ab4568614a3e07b0a5d41764dcc37c"
+  },
+  {
+   "id": "brickcamera",
+   "name": "BrickCamera",
+   "version": "1.3.0",
+   "description": "USB borescope and camera viewer",
+   "install_dir": "BrickCamera",
+   "launcher_name": "BrickCamera.sh",
+   "launcher": "#!/bin/bash\n# brickcamera.py for Ports (Trimui Brick / Knulli), installed by BrickHub.\ncd /userdata/system/apps/BrickCamera || exit 1\nexec python3 /userdata/system/apps/BrickCamera/brickcamera.py >> /userdata/system/apps/BrickCamera/brickcamera.log 2>&1\n",
+   "keep": [
+    "captures",
+    "brickcamera.log"
+   ],
+   "notes": "1.3: full audit - real data only, no fake/simulated values, honest source and connection status, real battery/WiFi in header. 1.2: data-source info + visible connection indicator; BrickClock stop picker with favorites/search. 1.1: readable fonts (16-32 px), layouts rebuilt. Former BrickDeck module, now its own app. Tile menu, MENU back to tiles, exit SELECT+START (or hold MENU 2 s).",
+   "url": "http://192.168.1.205:8899/packages/brickcamera-1.3.0.zip",
+   "size": 152486,
+   "sha256": "ad887dfa02325e9dd2977d214ca7f6cbf5db55edc6059bc0d6934571e6b20a6b"
+  },
+  {
+   "id": "brickdiag",
+   "name": "BrickDiag",
+   "version": "1.3.0",
+   "description": "Hardware diagnostics and button test",
+   "install_dir": "BrickDiag",
+   "launcher_name": "BrickDiag.sh",
+   "launcher": "#!/bin/bash\n# brickdiag.py for Ports (Trimui Brick / Knulli), installed by BrickHub.\ncd /userdata/system/apps/BrickDiag || exit 1\nexec python3 /userdata/system/apps/BrickDiag/brickdiag.py >> /userdata/system/apps/BrickDiag/brickdiag.log 2>&1\n",
+   "keep": [
+    "brickdiag.log"
+   ],
+   "notes": "1.3: full audit - real data only, no fake/simulated values, honest source and connection status, real battery/WiFi in header. 1.2: data-source info + visible connection indicator; BrickClock stop picker with favorites/search. 1.1: readable fonts (16-32 px), layouts rebuilt. Former BrickDeck module, now its own app. Tile menu, MENU back to tiles, exit SELECT+START (or hold MENU 2 s).",
+   "url": "http://192.168.1.205:8899/packages/brickdiag-1.3.0.zip",
+   "size": 149746,
+   "sha256": "fbdea97d155f3a99fd0c3a079a0f54b492f646d32f6deadc29fa6ffbf1e78a9a"
+  },
+  {
+   "id": "bricksystem",
+   "name": "BrickSystem",
+   "version": "1.3.0",
+   "description": "System telemetry: CPU, RAM, battery",
+   "install_dir": "BrickSystem",
+   "launcher_name": "BrickSystem.sh",
+   "launcher": "#!/bin/bash\n# bricksystem.py for Ports (Trimui Brick / Knulli), installed by BrickHub.\ncd /userdata/system/apps/BrickSystem || exit 1\nexec python3 /userdata/system/apps/BrickSystem/bricksystem.py >> /userdata/system/apps/BrickSystem/bricksystem.log 2>&1\n",
+   "keep": [
+    "bricksystem.log"
+   ],
+   "notes": "1.3: full audit - real data only, no fake/simulated values, honest source and connection status, real battery/WiFi in header. 1.2: data-source info + visible connection indicator; BrickClock stop picker with favorites/search. 1.1: readable fonts (16-32 px), layouts rebuilt. Former BrickDeck module, now its own app. Tile menu, MENU back to tiles, exit SELECT+START (or hold MENU 2 s).",
+   "url": "http://192.168.1.205:8899/packages/bricksystem-1.3.0.zip",
+   "size": 147256,
+   "sha256": "6ff7abcf90226506cb3bfab0240c7feedf2dbd3e19d0078a4110c32fe4780caa"
+  }
+ ]
+}
