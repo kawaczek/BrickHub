@@ -95,9 +95,7 @@ def test_entware_allowlist(tmp_path):
         with pytest.raises(RuntimeError):
             mgr.entware_install(bad)
     ok, status = mgr.entware_status()
-    assert not ok and "not installed" in status
-    with pytest.raises(RuntimeError):
-        mgr.entware_install("nmap")  # Entware missing, honest error
+    assert not ok and "press A" in status
 
 
 def test_rows_offline_cache(tmp_path):
@@ -113,3 +111,24 @@ def test_rows_offline_cache(tmp_path):
     rows = mgr2.rows()
     assert rows[0]["id"] == "a" and rows[0]["update_available"]
     assert packages.human_size(2048) == "2.0 KB"
+
+
+def test_entware_full_list_and_search(tmp_path, monkeypatch):
+    mgr, *_ = make_mgr(tmp_path)
+    fake = ("nmap - 7.95-1 - network scanner\n"
+            "bettercap - 2.0-1 - attack\n"
+            "htop - 3.3-1 - process monitor\n"
+            "python3 - 3.12-1 - interpreter\n")
+    monkeypatch.setattr(mgr, "entware_status",
+                        lambda: (True, "ready"))
+    monkeypatch.setattr(mgr, "_opkg",
+                        lambda args, timeout=300: type(
+                            "R", (), {"stdout": fake if
+                                      args == ["list"] else "",
+                                      "returncode": 0})())
+    names = [r["name"] for r in mgr.entware_rows()]
+    assert "nmap" in names and "python3" in names
+    assert "bettercap" not in names  # excluded by construction
+    assert [r["name"] for r in mgr.entware_rows("proc")] == ["htop"]
+    assert packages.is_excluded("aircrack-ng")
+    assert not packages.is_excluded("nmap")

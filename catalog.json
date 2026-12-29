@@ -108,7 +108,7 @@
   {
    "id": "brickterm",
    "name": "BrickTerm",
-   "version": "0.2.0",
+   "version": "0.3.0",
    "description": "Diagnostic terminal + package GUI: install/update/uninstall, Entware tools",
    "install_dir": "brickterm",
    "launcher_name": "BrickTerm.sh",
@@ -116,10 +116,10 @@
    "keep": [
     "history.json"
    ],
-   "notes": "0.2.0: Packages GUI - BrickHub catalog install/update/uninstall with progress, Entware tab (defensive tools only). 0.1.0: terminal, safe allowlist, SSH leszy.",
-   "url": "https://github.com/kawaczek/BrickHub/releases/download/v1.5.5/brickterm-0.2.0.zip",
-   "size": 65770,
-   "sha256": "ddda4dc1dacd0cb8694abd08686f275795cf0a0eaad9e6e58e0116f7b28a46d3"
+   "notes": "0.3.0: Entware A installs Entware itself (ext4 loop image on /opt) then the package; full Entware catalogue with on-screen search, attack tools excluded; errors stay on screen. 0.2.0: Packages GUI. 0.1.0: terminal.",
+   "url": "https://github.com/kawaczek/BrickHub/releases/download/v1.5.5/brickterm-0.3.0.zip",
+   "size": 75280,
+   "sha256": "d42bea04b2e98de504de09eec1e011a2c30f9fe1167ca7ef0fb9dd1182b50bb2"
   },
   {
    "id": "brickmesh",

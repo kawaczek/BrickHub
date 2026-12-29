@@ -173,7 +173,7 @@ APPS = [
                  "not yet verified on hardware.",
     },
     {
-        "id": "brickterm", "name": "BrickTerm", "version": "0.2.0",
+        "id": "brickterm", "name": "BrickTerm", "version": "0.3.0",
         "description": "Diagnostic terminal + package GUI: "
                        "install/update/uninstall, Entware tools",
         "install_dir": "brickterm", "launcher_name": "BrickTerm.sh",
@@ -181,10 +181,11 @@ APPS = [
         "source": os.path.join(ROOT, "apps", "brickterm"),
         "include": ["brickterm.py", "brickterm", "README.md"],
         "keep": ["history.json"],
-        "notes": "0.2.0: Packages GUI - BrickHub catalog "
-                 "install/update/uninstall with progress, "
-                 "Entware tab (defensive tools only). 0.1.0: "
-                 "terminal, safe allowlist, SSH leszy.",
+        "notes": "0.3.0: Entware A installs Entware itself "
+                 "(ext4 loop image on /opt) then the package; "
+                 "full Entware catalogue with on-screen search, "
+                 "attack tools excluded; errors stay on screen. "
+                 "0.2.0: Packages GUI. 0.1.0: terminal.",
     },
     {
         "id": "brickmesh", "name": "BrickMesh", "version": "1.0.0",

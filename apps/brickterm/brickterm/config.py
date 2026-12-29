@@ -8,7 +8,7 @@ if SELFTEST:
     os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
 
 APP_NAME = "BrickTerm"
-APP_VERSION = "0.2.0"
+APP_VERSION = "0.3.0"
 APP_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HISTORY_PATH = os.environ.get("BRICKTERM_HISTORY") or os.path.join(
     APP_DIR, "history.json")
@@ -32,7 +32,13 @@ BRICKHUB_DATA = os.environ.get("BRICKHUB_DATA") or \
     "/userdata/system/apps/.brickhub"
 APPS_DIR = os.environ.get("BRICKHUB_APPS") or "/userdata/system/apps"
 PORTS_DIR = os.environ.get("BRICKHUB_PORTS") or "/userdata/roms/ports"
-ENTWARE_DIR = os.environ.get("BRICKTERM_ENTWARE") or "/userdata/entware"
+# Entware binaries are hard-wired to /opt; /userdata is exFAT
+# (no symlinks/permissions), so /opt is a loop-mounted ext4 image.
+ENTWARE_DIR = os.environ.get("BRICKTERM_ENTWARE") or "/opt"
+ENTWARE_IMAGE = os.environ.get("BRICKTERM_ENTWARE_IMAGE") or \
+    "/userdata/entware.img"
+ENTWARE_INSTALLER = "https://bin.entware.net/aarch64-k3.10" \
+    "/installer/generic.sh"
 # Catalog sources: GitHub first, LAN mirror on leszy second,
 # cached copy offline (same order as BrickHub).
 CATALOG_SOURCES = [

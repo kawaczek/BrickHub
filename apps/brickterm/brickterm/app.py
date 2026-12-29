@@ -62,7 +62,7 @@ class App:
         self.hist_idx = None
         self.source_text = "source: local Brick / LAN leszy"
         self.pkg_mgr = packages.PackageManager()
-        self.pkg_tab = 0            # 0 BrickHub, 1 Entware
+        self.pkg_tab = 0  # 0 BrickHub, 1 Entware Polecane, 2 Wszystkie
         self.pkg_rows = []
         self.ent_rows = []
         self.pkg_sel = 0
@@ -72,6 +72,8 @@ class App:
         self.pkg_progress = None    # 0..1 or None (indeterminate)
         self.pkg_note = ""
         self.pkg_confirm = None     # entry awaiting uninstall
+        self.ent_search = ""
+        self.ent_search_mode = False
         self._pkg_loaded = False
         self._dirty = True
         self._last_draw = 0.0
@@ -129,17 +131,21 @@ class App:
 
 
     # -- packages ------------------------------------------------
-    def reload_packages(self):
+    def reload_packages(self, keep_status=None):
         self.pkg_mgr = packages.PackageManager()
         self.pkg_rows = self.pkg_mgr.rows()
-        self.ent_rows = self.pkg_mgr.entware_rows()
+        self.ent_rows = self.pkg_mgr.entware_rows(
+            self.ent_search,
+            recommended_only=(self.pkg_tab == 1))
         self.pkg_sel = min(self.pkg_sel,
                            max(0, len(self.pkg_rows) - 1))
         self.ent_sel = min(self.ent_sel,
                            max(0, len(self.ent_rows) - 1))
         ok, status = self.pkg_mgr.entware_status()
-        self.pkg_status = "catalog: %s (%d apps)  %s" % (
-            self.pkg_mgr.catalog_source, len(self.pkg_rows), status)
+        self.pkg_status = keep_status or (
+            "catalog: %s (%d apps)  %s" % (
+                self.pkg_mgr.catalog_source,
+                len(self.pkg_rows), status))
         self.source_text = "source: BrickHub catalog / Entware opkg"
         self._pkg_loaded = True
         self._dirty = True
@@ -159,7 +165,7 @@ class App:
             self.pkg_busy = False
             self.pkg_progress = None
             self.pkg_note = ""
-            self.reload_packages()
+            self.reload_packages(keep_status=self.pkg_status)
             self._dirty = True
         self.pkg_busy = True
         self.pkg_confirm = None
@@ -180,11 +186,13 @@ class App:
             self._pkg_worker(
                 lambda prog: self.pkg_mgr.install(entry, prog),
                 "installed")
-        elif self.pkg_tab == 1 and self.ent_rows:
+        elif self.pkg_tab in (1, 2) and self.ent_rows:
             row = self.ent_rows[self.ent_sel]
             if row["installed"]:
                 self.pkg_status = "%s already installed" % row["name"]
                 return
+            self.pkg_status = "installing %s..." % row["name"]
+            self._dirty = True
             self._pkg_worker(
                 lambda prog: self.pkg_mgr.entware_install(
                     row["id"], prog),
@@ -239,7 +247,32 @@ class App:
             elif idx == BTN_X:
                 self.command = self.command[:-1]
         elif self.screen_name == "packages":
-            if idx == BTN_B:
+            if self.ent_search_mode:
+                if idx == BTN_B:
+                    self.ent_search_mode = False
+                elif idx == BTN_A:
+                    label = KEY_ROWS[self.kb_row][self.kb_col]
+                    if label == "SPACE":
+                        self.ent_search += " "
+                    elif label == "DEL":
+                        self.ent_search = self.ent_search[:-1]
+                    elif label in ("RUN", "BACK"):
+                        self.ent_search_mode = False
+                    elif label == "HIST":
+                        self.ent_search = ""
+                    else:
+                        self.ent_search += label
+                    self.ent_sel = 0
+                    self.ent_rows = self.pkg_mgr.entware_rows(
+                        self.ent_search,
+                        recommended_only=(self.pkg_tab == 1))
+                elif idx == BTN_X:
+                    self.ent_search = self.ent_search[:-1]
+                    self.ent_sel = 0
+                    self.ent_rows = self.pkg_mgr.entware_rows(
+                        self.ent_search,
+                        recommended_only=(self.pkg_tab == 1))
+            elif idx == BTN_B:
                 self.pkg_confirm = None
                 self.screen_name = "menu"
             elif idx == BTN_A:
@@ -247,10 +280,19 @@ class App:
             elif idx == BTN_X:
                 self.pkg_uninstall()
             elif idx == BTN_Y:
-                self.pkg_refresh()
+                if self.pkg_tab in (1, 2):
+                    self.ent_search_mode = True
+                    self.kb_row, self.kb_col = 1, 0
+                else:
+                    self.pkg_refresh()
             elif idx in (BTN_L1, BTN_R1):
-                self.pkg_tab = 1 - self.pkg_tab
+                step = 1 if idx == BTN_R1 else -1
+                self.pkg_tab = (self.pkg_tab + step) % 3
                 self.pkg_confirm = None
+                self.ent_sel = 0
+                self.ent_rows = self.pkg_mgr.entware_rows(
+                    self.ent_search,
+                    recommended_only=(self.pkg_tab == 1))
         else:  # help
             if idx == BTN_B:
                 self.screen_name = "menu"
@@ -267,14 +309,28 @@ class App:
                 self.quick_sel = (self.quick_sel + dy) % \
                     len(QUICK_COMMANDS)
         elif self.screen_name == "packages":
-            if dx:
-                self.pkg_tab = 1 - self.pkg_tab
+            if self.ent_search_mode:
+                if dy:
+                    self.kb_row = max(0, min(
+                        len(KEY_ROWS) - 1, self.kb_row + dy))
+                    self.kb_col = min(
+                        self.kb_col,
+                        len(KEY_ROWS[self.kb_row]) - 1)
+                if dx:
+                    self.kb_col = (self.kb_col + dx) % len(
+                        KEY_ROWS[self.kb_row])
+            elif dx:
+                self.pkg_tab = (self.pkg_tab + dx) % 3
                 self.pkg_confirm = None
+                self.ent_sel = 0
+                self.ent_rows = self.pkg_mgr.entware_rows(
+                    self.ent_search,
+                    recommended_only=(self.pkg_tab == 1))
             if dy:
                 if self.pkg_tab == 0 and self.pkg_rows:
                     self.pkg_sel = (self.pkg_sel + dy) % \
                         len(self.pkg_rows)
-                elif self.pkg_tab == 1 and self.ent_rows:
+                elif self.pkg_tab in (1, 2) and self.ent_rows:
                     self.ent_sel = (self.ent_sel + dy) % \
                         len(self.ent_rows)
                 self.pkg_confirm = None
@@ -338,8 +394,11 @@ class App:
         elif self.screen_name == "packages":
             ui.draw_header(self, "packages")
             ui.draw_lines(self, [
-                ("[BrickHub]   Entware" if self.pkg_tab == 0
-                 else " BrickHub   [Entware]"),
+                ("[BrickHub]  Polecane  Wszystkie"
+                 if self.pkg_tab == 0 else
+                 " BrickHub  [Polecane]  Wszystkie"
+                 if self.pkg_tab == 1 else
+                 " BrickHub  Polecane  [Wszystkie]"),
                 self.pkg_status,
             ], top=76, line_h=30)
             if self.pkg_tab == 0:
@@ -374,8 +433,9 @@ class App:
                 ok, status = self.pkg_mgr.entware_status()
                 ui.draw_lines(self, [
                     status,
-                    "Defensive tools only, own networks. Attack",
-                    "tools are excluded from this list."],
+                    "Search: %s_   (%d packages, Y = search)"
+                    % (self.ent_search, len(self.ent_rows)),
+                    "A installs Entware first if needed."],
                     top=140, line_h=28)
                 rows = []
                 for r in self.ent_rows:
@@ -385,15 +445,24 @@ class App:
                                               r["description"]),
                                  state,
                                  ui.GREEN if r["installed"] else None))
-                ui.draw_compact_rows(self, rows, self.ent_sel,
-                                     top=238, row_h=38, visible=10)
+                if self.ent_search_mode:
+                    ui.draw_compact_rows(
+                        self, rows, self.ent_sel,
+                        top=238, row_h=34, visible=3)
+                    ui.draw_keyboard(self, KEY_ROWS,
+                                     self.kb_row, self.kb_col,
+                                     top=360)
+                else:
+                    ui.draw_compact_rows(
+                        self, rows, self.ent_sel,
+                        top=238, row_h=38, visible=10)
             if self.pkg_busy:
                 ui.draw_progress(self, self.pkg_progress,
                                  self.pkg_note or "working...",
                                  top=self.H - 120)
             ui.draw_footer(
-                self, "L1/R1 tab  D-pad choose  A install/update  "
-                      "X uninstall  Y refresh  B back")
+                self, "L1/R1 tab  D-pad choose  A install  "
+                      "Y search/refresh  X uninstall  B back")
         else:
             ui.draw_header(self, "help")
             ui.draw_lines(self, [

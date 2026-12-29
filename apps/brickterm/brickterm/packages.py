@@ -21,9 +21,10 @@ import urllib.request
 import zipfile
 
 from .config import (APPS_DIR, BRICKHUB_DATA, CATALOG_SOURCES,
-                     ENTWARE_DIR, PORTS_DIR)
+                     ENTWARE_DIR, ENTWARE_IMAGE,
+                     ENTWARE_INSTALLER, PORTS_DIR)
 
-USER_AGENT = "BrickTerm/0.2 (Trimui Brick)"
+USER_AGENT = "BrickTerm/0.3 (Trimui Brick)"
 HUB_ID = "brickhub"
 MANIFEST_NAME = "brickhub-manifest.json"
 
@@ -44,7 +45,32 @@ ENTWARE_TOOLS = [
 ]
 EXCLUDED = {"bettercap", "aircrack-ng", "aircrack", "hydra",
             "john", "hashcat", "reaver", "bully", "mdk3", "mdk4",
-            "hcxdumptool", "angryoxide", "pwnagotchi"}
+            "hcxdumptool", "angryoxide", "pwnagotchi", "medusa",
+            "ncrack", "cowpatty", "pyrit", "wifite", "fern-wifi",
+            "pixiewps", "wash", "ettercap", "dsniff", "arpfox",
+            "mitmproxy", "responder", "impacket", "metasploit"}
+# Name fragments of attack tooling: never listed, never installed.
+EXCLUDED_FRAGMENTS = ("aircrack", "bettercap", "hashcat",
+                      "password-crack", "deauth", "handshake")
+
+
+def is_excluded(name):
+    low = str(name).lower()
+    return low in EXCLUDED or any(f in low
+                                  for f in EXCLUDED_FRAGMENTS)
+
+
+def parse_opkg_list(text):
+    """`opkg list` lines: name - version - description."""
+    rows = []
+    for line in text.splitlines():
+        parts = [p.strip() for p in line.split(" - ", 2)]
+        if len(parts) >= 2 and parts[0]:
+            rows.append({"id": parts[0], "name": parts[0],
+                         "version": parts[1],
+                         "description": parts[2]
+                         if len(parts) > 2 else ""})
+    return rows
 
 
 def _read_json(path, default):
@@ -341,12 +367,96 @@ class PackageManager:
     # ---------------------------------------------------- Entware
     def entware_status(self):
         opkg = os.path.join(self.entware_dir, "bin", "opkg")
-        if os.path.isfile(opkg):
+        if os.path.isfile(opkg) and os.access(opkg, os.X_OK):
             return True, "Entware ready: %s" % self.entware_dir
-        if os.path.isdir(self.entware_dir):
-            return False, "Entware dir exists, opkg missing"
-        return False, "Entware not installed (%s)" % \
-            self.entware_dir
+        return False, ("Entware not installed - press A on a "
+                       "package to install Entware + package")
+
+    def _run(self, args, timeout=300):
+        return subprocess.run(args, capture_output=True, text=True,
+                              timeout=timeout)
+
+    def entware_bootstrap(self, progress=None):
+        """Install Entware: ext4 loop image on /opt + installer.
+
+        /userdata is exFAT (no symlinks/permissions) and Entware
+        binaries expect /opt, hence the image. Idempotent."""
+        ok, _ = self.entware_status()
+        if ok:
+            return "Entware already installed"
+        def note(msg):
+            if progress:
+                progress(None, msg)
+        image = ENTWARE_IMAGE
+        if not os.path.isfile(image):
+            note("creating 1 GB Entware image...")
+            res = self._run(["dd", "if=/dev/zero", "of=" + image,
+                             "bs=1M", "count=0", "seek=1024"],
+                            timeout=120)
+            if res.returncode != 0:
+                raise RuntimeError("image create failed: %s"
+                                   % res.stderr.strip()[-120:])
+            note("formatting ext4...")
+            res = self._run(["mkfs.ext4", "-F", "-L", "entware",
+                             image], timeout=180)
+            if res.returncode != 0:
+                raise RuntimeError("mkfs.ext4 failed: %s"
+                                   % res.stderr.strip()[-120:])
+        note("mounting Entware on /opt...")
+        res = self._run(["mount", "-o", "loop", image,
+                         self.entware_dir], timeout=60)
+        if res.returncode != 0 and not os.path.isfile(
+                os.path.join(self.entware_dir, "bin", "opkg")):
+            # maybe already mounted
+            chk = self._run(["mountpoint", "-q", self.entware_dir])
+            if chk.returncode != 0:
+                raise RuntimeError("mount failed: %s"
+                                   % res.stderr.strip()[-120:])
+        if not os.path.isfile(os.path.join(self.entware_dir,
+                                           "bin", "opkg")):
+            note("downloading Entware installer...")
+            installer = "/tmp/entware-generic.sh"
+            req = urllib.request.Request(
+                ENTWARE_INSTALLER,
+                headers={"User-Agent": USER_AGENT})
+            with urllib.request.urlopen(req, timeout=60) as r, \
+                    open(installer, "wb") as out:
+                shutil.copyfileobj(r, out)
+            note("installing Entware (aarch64)...")
+            res = self._run(["sh", installer], timeout=600)
+            if res.returncode != 0:
+                tail = (res.stdout + res.stderr).strip().splitlines()
+                raise RuntimeError("Entware installer failed: %s"
+                                   % (tail[-1] if tail else "?"))
+        ok, status = self.entware_status()
+        if not ok:
+            raise RuntimeError(status)
+        self._install_mount_hook()
+        note("opkg update...")
+        self._opkg(["update"], timeout=180)
+        return "Entware installed on /opt"
+
+    def _install_mount_hook(self):
+        """Remount the image at boot via custom.sh (guarded)."""
+        script = "/userdata/system/entware-mount.sh"
+        try:
+            with open(script, "w", encoding="utf-8") as fh:
+                fh.write("#!/bin/sh\n"
+                         "mountpoint -q /opt || "
+                         "mount -o loop %s /opt\n" % ENTWARE_IMAGE)
+            os.chmod(script, 0o755)
+            custom = "/userdata/system/custom.sh"
+            text = ""
+            if os.path.isfile(custom):
+                with open(custom, encoding="utf-8",
+                          errors="replace") as fh:
+                    text = fh.read()
+            if "entware-mount" not in text:
+                with open(custom, "a", encoding="utf-8") as fh:
+                    fh.write("\n[ -x %s ] && %s\n"
+                             % (script, script))
+        except OSError:
+            pass  # boot hook is best-effort, shown in status
 
     def _opkg(self, args, timeout=300):
         opkg = os.path.join(self.entware_dir, "bin", "opkg")
@@ -357,38 +467,65 @@ class PackageManager:
         return subprocess.run([opkg] + args, capture_output=True,
                               text=True, timeout=timeout, env=env)
 
-    def entware_rows(self):
-        """Allowlisted tools with installed state from opkg."""
+    def _installed_map(self):
         installed = {}
         ok, _ = self.entware_status()
         if ok:
             try:
                 res = self._opkg(["list-installed"], timeout=30)
-                for line in res.stdout.splitlines():
-                    parts = [p.strip() for p in line.split(" - ")]
-                    if len(parts) >= 2:
-                        installed[parts[0]] = parts[1]
+                for row in parse_opkg_list(res.stdout):
+                    installed[row["name"]] = row["version"]
             except (OSError, subprocess.TimeoutExpired):
                 pass
+        return installed
+
+    def entware_rows(self, search="", recommended_only=False):
+        """Complete Entware catalogue (minus excluded attack
+        tools), filtered by search text. Before bootstrap the
+        curated defensive list is shown; A installs Entware
+        first, then the package, then the full list loads."""
+        installed = self._installed_map()
+        ok, _ = self.entware_status()
         rows = []
-        for name, desc in ENTWARE_TOOLS:
-            if name in EXCLUDED:
+        if ok:
+            try:
+                res = self._opkg(["list"], timeout=60)
+                rows = parse_opkg_list(res.stdout)
+            except (OSError, subprocess.TimeoutExpired):
+                rows = []
+        if not rows or recommended_only:
+            rec = {n: d for n, d in ENTWARE_TOOLS}
+            if rows:
+                rows = [r for r in rows if r["name"] in rec]
+                for r in rows:
+                    r["description"] = rec[r["name"]]
+            else:
+                rows = [{"id": n, "name": n, "version": "",
+                         "description": d}
+                        for n, d in ENTWARE_TOOLS]
+        out = []
+        needle = search.strip().lower()
+        for row in rows:
+            if is_excluded(row["name"]):
                 continue
-            rows.append({"id": name, "name": name,
-                         "description": desc,
-                         "installed": name in installed,
-                         "installed_version": installed.get(name)})
-        return rows
+            if needle and needle not in row["name"].lower() \
+                    and needle not in \
+                    row["description"].lower():
+                continue
+            row = dict(row)
+            row["installed"] = row["name"] in installed
+            row["installed_version"] = installed.get(row["name"])
+            out.append(row)
+        out.sort(key=lambda r: (not r["installed"], r["name"]))
+        return out
 
     def entware_install(self, name, progress=None):
-        if name in EXCLUDED or \
-                name not in [n for n, _ in ENTWARE_TOOLS]:
+        if is_excluded(name):
             raise RuntimeError(
-                "%s is not on the defensive-tools list" % name)
-        ok, status = self.entware_status()
+                "%s is excluded (attack tool)" % name)
+        ok, _ = self.entware_status()
         if not ok:
-            raise RuntimeError(status +
-                               "; install Entware first")
+            self.entware_bootstrap(progress)
         if progress:
             progress(None, "opkg update")
         self._opkg(["update"], timeout=180)
