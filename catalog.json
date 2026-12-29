@@ -108,7 +108,7 @@
   {
    "id": "brickterm",
    "name": "BrickTerm",
-   "version": "0.3.1",
+   "version": "0.4.0",
    "description": "Diagnostic terminal + package GUI: install/update/uninstall, Entware tools",
    "install_dir": "brickterm",
    "launcher_name": "BrickTerm.sh",
@@ -116,10 +116,10 @@
    "keep": [
     "history.json"
    ],
-   "notes": "0.3.1: package status moved to a reserved band above footer hints, lists/progress/keyboard no longer overlap it. 0.3.0: Entware A installs Entware itself (ext4 loop image on /opt) then the package; full Entware catalogue with on-screen search, attack tools excluded; errors stay on screen. 0.2.0: Packages GUI. 0.1.0: terminal.",
-   "url": "https://github.com/kawaczek/BrickHub/releases/download/v1.5.5/brickterm-0.3.1.zip",
-   "size": 76266,
-   "sha256": "c31072eb0549dfe42f1a08b60960db69c861b4baab22997bb5079d922be7ab72"
+   "notes": "0.4.0: A on an installed Entware package opens its app screen (info, binaries, dedicated GUI actions for recommended tools, run with arguments live, help, uninstall). 0.3.1: package status moved to a reserved band above footer hints, lists/progress/keyboard no longer overlap it. 0.3.0: Entware A installs Entware itself (ext4 loop image on /opt) then the package; full Entware catalogue with on-screen search, attack tools excluded; errors stay on screen. 0.2.0: Packages GUI. 0.1.0: terminal.",
+   "url": "https://github.com/kawaczek/BrickHub/releases/download/v1.5.5/brickterm-0.4.0.zip",
+   "size": 95370,
+   "sha256": "08d448ac980ec87096ab8f3cd535f229c02fa76677d7e727e95f0f3abd40f873"
   },
   {
    "id": "brickmesh",
