@@ -8,7 +8,7 @@ if SELFTEST:
     os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
 
 APP_NAME = "BrickTerm"
-APP_VERSION = "0.1.0"
+APP_VERSION = "0.2.0"
 APP_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HISTORY_PATH = os.environ.get("BRICKTERM_HISTORY") or os.path.join(
     APP_DIR, "history.json")
@@ -31,6 +31,19 @@ SPEC_BG = (7, 9, 17)
 BRICKHUB_DATA = os.environ.get("BRICKHUB_DATA") or \
     "/userdata/system/apps/.brickhub"
 APPS_DIR = os.environ.get("BRICKHUB_APPS") or "/userdata/system/apps"
+PORTS_DIR = os.environ.get("BRICKHUB_PORTS") or "/userdata/roms/ports"
+ENTWARE_DIR = os.environ.get("BRICKTERM_ENTWARE") or "/userdata/entware"
+# Catalog sources: GitHub first, LAN mirror on leszy second,
+# cached copy offline (same order as BrickHub).
+CATALOG_SOURCES = [
+    ("GitHub", os.environ.get(
+        "BRICKHUB_CATALOG_URL",
+        "https://raw.githubusercontent.com/kawaczek/BrickHub"
+        "/main/catalog.json")),
+    ("LAN leszy", os.environ.get(
+        "BRICKHUB_LAN_CATALOG_URL",
+        "http://192.168.1.205:8899/catalog-lan.json")),
+]
 
 # SSH target: the home server, LAN only. Key must already exist
 # on the device; BrickTerm never asks for or stores a password.

@@ -8,10 +8,14 @@ command history, quick commands, B back, SELECT+START exit.
   (uptime, df, ip, iw, lsusb, ping, nmap, tcpdump ... own LAN).
 - **SSH leszy** - same safe list on the home server over LAN,
   key auth only, no password asked or stored.
-- **Packages** - installed BrickHub apps and catalog size;
-  install/uninstall via BrickHub Store or `tools/brickpkg.py`.
-  External tools come from Entware (`/userdata/entware`,
-  `opkg install nmap tcpdump iperf3`).
+- **Packages** (0.2.0) - package GUI with two tabs (L1/R1):
+  BrickHub catalog (installed / update / available, versions,
+  sizes; A install/update, X uninstall with confirm, Y refresh
+  GitHub -> LAN mirror -> cache, progress bar, sha256 check,
+  keep-data preserved) and Entware (`/userdata/entware`, opkg)
+  with a hard allowlist of defensive tools (nmap, tcpdump,
+  tshark, iperf3, mtr, dig, arp-scan, kismet ... own networks
+  only; attack tools excluded by construction).
 
 No shell characters, 15 s timeout, capped output. Excluded by
 design: bettercap, deauth, password cracking, handshake capture

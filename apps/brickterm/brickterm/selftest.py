@@ -42,9 +42,35 @@ def main():
     shots.append("quick")
     pygame.image.save(screen, os.path.join(out_dir, "quick.png"))
     app.open_tile(2)
+    # Fake catalog rows so the screenshot shows every state.
+    app.pkg_rows = [
+        {"id": "bricksdr", "name": "BrickSDR", "version": "1.1.0",
+         "size": 4406399, "description": "RTL-SDR receiver",
+         "installed": True, "installed_version": "1.0.0",
+         "update_available": True},
+        {"id": "brickmesh", "name": "BrickMesh", "version": "1.0.0",
+         "size": 512000, "description": "MeshCore chat",
+         "installed": True, "installed_version": "1.0.0",
+         "update_available": False},
+        {"id": "brickcsi", "name": "BrickCSI", "version": "0.1.0",
+         "size": 88000, "description": "Wi-Fi CSI motion",
+         "installed": False, "installed_version": None,
+         "update_available": False},
+    ]
+    app.pkg_status = "catalog: cache (36 apps)  Entware not installed"
+    app.pkg_busy = True
+    app.pkg_progress = 0.62
+    app.pkg_note = "downloading BrickSDR 2.7 MB"
     app.draw()
     shots.append("packages")
     pygame.image.save(screen, os.path.join(out_dir, "packages.png"))
+    app.pkg_busy = False
+    app.pkg_tab = 1
+    app.draw()
+    shots.append("packages-entware")
+    pygame.image.save(screen, os.path.join(
+        out_dir, "packages-entware.png"))
+    app.pkg_tab = 0
     app.open_tile(3)
     app.draw()
     shots.append("help")

@@ -7,6 +7,7 @@ allowlist in runner.py executes. B goes back, SELECT+START exits.
 """
 import json
 import os
+import threading
 import time
 
 import pygame
@@ -33,8 +34,8 @@ MENU = [
      "allowlist only"),
     ("SSH leszy", "Safe commands on the home server over LAN",
      "%s@%s" % (SSH_USER, SSH_HOST)),
-    ("Packages", "Installed BrickHub apps and catalog size",
-     "install via BrickHub"),
+    ("Packages", "Install, update, uninstall: BrickHub + Entware",
+     "one-button install"),
     ("Help", "Keys, safe list and package sources", "read me"),
 ]
 
@@ -60,6 +61,18 @@ class App:
         self.history = self._load_history()
         self.hist_idx = None
         self.source_text = "source: local Brick / LAN leszy"
+        self.pkg_mgr = packages.PackageManager()
+        self.pkg_tab = 0            # 0 BrickHub, 1 Entware
+        self.pkg_rows = []
+        self.ent_rows = []
+        self.pkg_sel = 0
+        self.ent_sel = 0
+        self.pkg_status = "catalog: %s" % self.pkg_mgr.catalog_source
+        self.pkg_busy = False
+        self.pkg_progress = None    # 0..1 or None (indeterminate)
+        self.pkg_note = ""
+        self.pkg_confirm = None     # entry awaiting uninstall
+        self._pkg_loaded = False
         self._dirty = True
         self._last_draw = 0.0
 
@@ -108,9 +121,99 @@ class App:
                            "Type a safe command and RUN, Y = quick list."]
         elif idx == 2:
             self.screen_name = "packages"
+            if not self._pkg_loaded:
+                self.reload_packages()
         else:
             self.screen_name = "help"
         self._dirty = True
+
+
+    # -- packages ------------------------------------------------
+    def reload_packages(self):
+        self.pkg_mgr = packages.PackageManager()
+        self.pkg_rows = self.pkg_mgr.rows()
+        self.ent_rows = self.pkg_mgr.entware_rows()
+        self.pkg_sel = min(self.pkg_sel,
+                           max(0, len(self.pkg_rows) - 1))
+        self.ent_sel = min(self.ent_sel,
+                           max(0, len(self.ent_rows) - 1))
+        ok, status = self.pkg_mgr.entware_status()
+        self.pkg_status = "catalog: %s (%d apps)  %s" % (
+            self.pkg_mgr.catalog_source, len(self.pkg_rows), status)
+        self.source_text = "source: BrickHub catalog / Entware opkg"
+        self._pkg_loaded = True
+        self._dirty = True
+
+    def _pkg_progress(self, frac, note):
+        self.pkg_progress = frac
+        self.pkg_note = note
+        self._dirty = True
+
+    def _pkg_worker(self, fn, done_msg):
+        def run():
+            try:
+                msg = fn(self._pkg_progress)
+                self.pkg_status = msg or done_msg
+            except Exception as exc:  # shown, never swallowed
+                self.pkg_status = "ERROR: %s" % exc
+            self.pkg_busy = False
+            self.pkg_progress = None
+            self.pkg_note = ""
+            self.reload_packages()
+            self._dirty = True
+        self.pkg_busy = True
+        self.pkg_confirm = None
+        threading.Thread(target=run, daemon=True).start()
+        self._dirty = True
+
+    def pkg_action(self):
+        """A button: install / update selected package."""
+        if self.pkg_busy:
+            return
+        if self.pkg_tab == 0 and self.pkg_rows:
+            entry = self.pkg_rows[self.pkg_sel]
+            if entry["installed"] and \
+                    not entry["update_available"]:
+                self.pkg_status = "%s %s already installed" % (
+                    entry.get("name"), entry["installed_version"])
+                return
+            self._pkg_worker(
+                lambda prog: self.pkg_mgr.install(entry, prog),
+                "installed")
+        elif self.pkg_tab == 1 and self.ent_rows:
+            row = self.ent_rows[self.ent_sel]
+            if row["installed"]:
+                self.pkg_status = "%s already installed" % row["name"]
+                return
+            self._pkg_worker(
+                lambda prog: self.pkg_mgr.entware_install(
+                    row["id"], prog),
+                "installed")
+
+    def pkg_uninstall(self):
+        if self.pkg_busy or self.pkg_tab != 0 or not self.pkg_rows:
+            return
+        entry = self.pkg_rows[self.pkg_sel]
+        if not entry["installed"]:
+            self.pkg_status = "%s is not installed" % entry.get("name")
+            return
+        if self.pkg_confirm is not entry:
+            self.pkg_confirm = entry
+            self.pkg_status = "Press X again to uninstall %s" % \
+                entry.get("name")
+            self._dirty = True
+            return
+        self._pkg_worker(
+            lambda prog: self.pkg_mgr.uninstall(entry),
+            "uninstalled")
+
+    def pkg_refresh(self):
+        if self.pkg_busy:
+            return
+        def fn(prog):
+            ok, msg = self.pkg_mgr.refresh(prog)
+            return msg
+        self._pkg_worker(fn, "refreshed")
 
     # -- input ---------------------------------------------------
     def handle_button(self, idx):
@@ -135,7 +238,20 @@ class App:
                     self.press_key()
             elif idx == BTN_X:
                 self.command = self.command[:-1]
-        else:  # packages / help
+        elif self.screen_name == "packages":
+            if idx == BTN_B:
+                self.pkg_confirm = None
+                self.screen_name = "menu"
+            elif idx == BTN_A:
+                self.pkg_action()
+            elif idx == BTN_X:
+                self.pkg_uninstall()
+            elif idx == BTN_Y:
+                self.pkg_refresh()
+            elif idx in (BTN_L1, BTN_R1):
+                self.pkg_tab = 1 - self.pkg_tab
+                self.pkg_confirm = None
+        else:  # help
             if idx == BTN_B:
                 self.screen_name = "menu"
         self._dirty = True
@@ -150,6 +266,18 @@ class App:
             if dy:
                 self.quick_sel = (self.quick_sel + dy) % \
                     len(QUICK_COMMANDS)
+        elif self.screen_name == "packages":
+            if dx:
+                self.pkg_tab = 1 - self.pkg_tab
+                self.pkg_confirm = None
+            if dy:
+                if self.pkg_tab == 0 and self.pkg_rows:
+                    self.pkg_sel = (self.pkg_sel + dy) % \
+                        len(self.pkg_rows)
+                elif self.pkg_tab == 1 and self.ent_rows:
+                    self.ent_sel = (self.ent_sel + dy) % \
+                        len(self.ent_rows)
+                self.pkg_confirm = None
         elif self.screen_name == "term":
             if dy:
                 self.kb_row = max(0, min(len(KEY_ROWS) - 1,
@@ -209,26 +337,63 @@ class App:
                       "B back  SELECT+START exit")
         elif self.screen_name == "packages":
             ui.draw_header(self, "packages")
-            rows = packages.installed_apps()
             ui.draw_lines(self, [
-                "Installed BrickHub apps: %d   catalog entries: %d"
-                % (len(rows), packages.catalog_count()),
-                "Install / update / uninstall: BrickHub Store tab,",
-                "or tools/brickpkg.py over SSH (see docs).",
-                "External tools: Entware in /userdata/entware",
-                "(opkg install nmap tcpdump iperf3 ...).",
-            ], top=84, line_h=32)
-            compact = [("%s  %s" % (name, ver), app_id, None)
-                       for app_id, name, ver in rows]
-            if compact:
-                ui.draw_compact_rows(self, compact, -1, top=280,
-                                     row_h=40, visible=9)
+                ("[BrickHub]   Entware" if self.pkg_tab == 0
+                 else " BrickHub   [Entware]"),
+                self.pkg_status,
+            ], top=76, line_h=30)
+            if self.pkg_tab == 0:
+                rows = []
+                for r in self.pkg_rows:
+                    if r["update_available"]:
+                        state = "UPDATE %s->%s" % (
+                            r["installed_version"], r.get("version"))
+                        color = ui.ORANGE
+                    elif r["installed"]:
+                        state = "installed %s" % r["installed_version"]
+                        color = ui.GREEN
+                    else:
+                        state = "available %s" % r.get("version")
+                        color = None
+                    rows.append(("%s  %s" % (r.get("name"), state),
+                                 packages.human_size(r.get("size")),
+                                 color))
+                if rows:
+                    ui.draw_compact_rows(self, rows, self.pkg_sel,
+                                         top=150, row_h=42,
+                                         visible=11)
+                    sel = self.pkg_rows[self.pkg_sel]
+                    ui.draw_lines(self, [sel.get("description", "")],
+                                  top=150 + 11 * 42 + 8, line_h=28)
+                else:
+                    ui.draw_lines(self, [
+                        "No catalog cached. Press Y to refresh",
+                        "(GitHub, then LAN mirror on leszy)."],
+                        top=180, line_h=34)
             else:
-                ui.draw_lines(self, ["No installed registry found "
-                                     "(.brickhub/installed.json)."],
-                              top=280)
-            ui.draw_footer(self, "B back  SELECT+START exit  "
-                                 "source: .brickhub registry")
+                ok, status = self.pkg_mgr.entware_status()
+                ui.draw_lines(self, [
+                    status,
+                    "Defensive tools only, own networks. Attack",
+                    "tools are excluded from this list."],
+                    top=140, line_h=28)
+                rows = []
+                for r in self.ent_rows:
+                    state = "installed %s" % r["installed_version"] \
+                        if r["installed"] else "available"
+                    rows.append(("%s - %s" % (r["name"],
+                                              r["description"]),
+                                 state,
+                                 ui.GREEN if r["installed"] else None))
+                ui.draw_compact_rows(self, rows, self.ent_sel,
+                                     top=238, row_h=38, visible=10)
+            if self.pkg_busy:
+                ui.draw_progress(self, self.pkg_progress,
+                                 self.pkg_note or "working...",
+                                 top=self.H - 120)
+            ui.draw_footer(
+                self, "L1/R1 tab  D-pad choose  A install/update  "
+                      "X uninstall  Y refresh  B back")
         else:
             ui.draw_header(self, "help")
             ui.draw_lines(self, [
@@ -238,8 +403,8 @@ class App:
                 "No shell characters, 15 s timeout, capped output.",
                 "SSH goes to leszy on LAN with key auth only;",
                 "no password is asked or stored.",
-                "Packages: BrickHub catalog is the manager;",
-                "Entware/opkg for nmap/tcpdump/iperf3 etc.",
+                "Packages: install/update/uninstall here;",
+                "Entware tab: defensive tools via opkg.",
                 "Excluded: bettercap, deauth, password cracking,",
                 "handshake capture of other people's networks.",
             ], top=96, line_h=36)

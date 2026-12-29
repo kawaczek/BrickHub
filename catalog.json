@@ -108,18 +108,18 @@
   {
    "id": "brickterm",
    "name": "BrickTerm",
-   "version": "0.1.0",
-   "description": "Diagnostic terminal: safe local commands, SSH to leszy, installed packages list",
+   "version": "0.2.0",
+   "description": "Diagnostic terminal + package GUI: install/update/uninstall, Entware tools",
    "install_dir": "brickterm",
    "launcher_name": "BrickTerm.sh",
    "launcher": "#!/bin/bash\n# brickterm.py for Ports (Trimui Brick / Knulli), installed by BrickHub.\ncd /userdata/system/apps/brickterm || exit 1\nexec python3 /userdata/system/apps/brickterm/brickterm.py >> /userdata/system/apps/brickterm/brickterm.log 2>&1\n",
    "keep": [
     "history.json"
    ],
-   "notes": "0.1.0: tiles, on-screen keyboard, history, quick commands, safe allowlist only (no shell), SSH leszy key auth, Packages screen. External tools via Entware. See docs/narzedzia-cegly.md.",
-   "url": "https://github.com/kawaczek/BrickHub/releases/download/v1.5.5/brickterm-0.1.0.zip",
-   "size": 41008,
-   "sha256": "662cc05b001619b0fd3547f49ffa67bba317bd78b02bdf229f4dce948c78a38f"
+   "notes": "0.2.0: Packages GUI - BrickHub catalog install/update/uninstall with progress, Entware tab (defensive tools only). 0.1.0: terminal, safe allowlist, SSH leszy.",
+   "url": "https://github.com/kawaczek/BrickHub/releases/download/v1.5.5/brickterm-0.2.0.zip",
+   "size": 65770,
+   "sha256": "ddda4dc1dacd0cb8694abd08686f275795cf0a0eaad9e6e58e0116f7b28a46d3"
   },
   {
    "id": "brickmesh",

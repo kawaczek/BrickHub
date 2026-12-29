@@ -278,3 +278,28 @@ def draw_keyboard(app, rows, sel_row, sel_col, top=250):
             x += widths[c] + gap
         y += key_h + gap
     return y
+
+
+def draw_progress(app, frac, note, top=None):
+    """Progress bar + note. frac None = indeterminate pulse."""
+    s, f = app.screen, app.fonts
+    if top is None:
+        top = app.H - 120
+    x, w, h = 40, app.W - 80, 26
+    pygame.draw.rect(s, PANEL, (x, top, w, h), border_radius=8)
+    pygame.draw.rect(s, BORDER, (x, top, w, h), 1, border_radius=8)
+    if frac is None:
+        pulse = 0.5 + 0.5 * math.sin(time.time() * 4)
+        bw = int(w * 0.3)
+        bx = x + int((w - bw) * pulse)
+        pygame.draw.rect(s, ACCENT, (bx, top + 3, bw, h - 6),
+                         border_radius=6)
+        label = note
+    else:
+        frac = max(0.0, min(1.0, frac))
+        pygame.draw.rect(s, GREEN,
+                         (x + 3, top + 3, int((w - 6) * frac), h - 6),
+                         border_radius=6)
+        label = "%s  %d%%" % (note, int(frac * 100))
+    surf, _ = fit_text([f.md, f.sm], label, w, TEXT)
+    s.blit(surf, (x, top + h + 6))
