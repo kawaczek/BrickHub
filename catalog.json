@@ -53,8 +53,8 @@
    ],
    "notes": "Offline map tiles (34 MB) are not in the package; contacts/channels stay on the device.",
    "url": "https://github.com/kawaczek/BrickHub/releases/download/v1.5.5/bricksdr-1.0.0.zip",
-   "size": 3279523,
-   "sha256": "3065435ab3075d6a47b6edf020e8f154c3ecf77af53d3ba6a19ce640551db119"
+   "size": 3286976,
+   "sha256": "97b52596ceea3d2fffd0c16a79937df5ff62eaf50fb11010d4046ef9a5db6d09"
   },
   {
    "id": "brickrf",
