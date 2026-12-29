@@ -519,6 +519,53 @@ class PackageManager:
         out.sort(key=lambda r: (not r["installed"], r["name"]))
         return out
 
+    def entware_info(self, name):
+        """Name/version/description/size/binaries of one package."""
+        from . import toolgui
+        info = {"name": name, "version": "", "description": "",
+                "size": 0, "binaries": [], "installed": False}
+        ok, _ = self.entware_status()
+        if not ok:
+            return info
+        try:
+            res = self._opkg(["info", name], timeout=30)
+            parsed = toolgui.parse_opkg_info(res.stdout)
+            info["version"] = parsed.get("version", "")
+            info["description"] = parsed.get("description", "")
+            info["size"] = int(parsed.get("installed-size") or parsed.get("size") or 0)
+            info["installed"] = parsed.get("status", "").find(
+                "installed") >= 0
+            res = self._opkg(["files", name], timeout=30)
+            info["binaries"] = toolgui.binaries_from_files(
+                toolgui.parse_opkg_files(res.stdout))
+        except Exception:  # noqa: BLE001 - partial info shown
+            pass
+        if not info["binaries"]:
+            for d in ("bin", "sbin"):
+                cand = os.path.join(self.entware_dir, d, name)
+                if os.path.isfile(cand):
+                    info["binaries"] = [cand]
+        return info
+
+    def entware_uninstall(self, name, progress=None):
+        if is_excluded(name):
+            raise RuntimeError("%s is excluded" % name)
+        if progress:
+            progress(None, "opkg remove %s" % name)
+        res = self._opkg(["remove", name], timeout=300)
+        if res.returncode != 0:
+            tail = (res.stdout + res.stderr).strip().splitlines()
+            raise RuntimeError("opkg remove failed: %s" %
+                               (tail[-1] if tail else name))
+        return "%s uninstalled" % name
+
+    def entware_env(self):
+        env = dict(os.environ)
+        env["PATH"] = os.path.join(self.entware_dir, "bin") + \
+            ":" + os.path.join(self.entware_dir, "sbin") + \
+            ":" + env.get("PATH", "")
+        return env
+
     def entware_install(self, name, progress=None):
         if is_excluded(name):
             raise RuntimeError(

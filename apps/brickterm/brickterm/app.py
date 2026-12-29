@@ -12,7 +12,7 @@ import time
 
 import pygame
 
-from . import packages, runner, ui
+from . import packages, runner, toolgui, ui
 from .config import (APP_VERSION, H, HISTORY_PATH, QUICK_COMMANDS,
                      SSH_HOST, SSH_USER, W)
 from .input import InputReader
@@ -74,6 +74,14 @@ class App:
         self.pkg_confirm = None     # entry awaiting uninstall
         self.ent_search = ""
         self.ent_search_mode = False
+        self.pkg_app = None        # Entware row opened as app
+        self.pkg_app_info = {}
+        self.pkg_app_sel = 0
+        self.live = None           # toolgui.LiveRun
+        self.live_title = ""
+        self.args_mode = False
+        self.args_text = ""
+        self.ent_confirm = None
         self._pkg_loaded = False
         self._dirty = True
         self._last_draw = 0.0
@@ -189,7 +197,7 @@ class App:
         elif self.pkg_tab in (1, 2) and self.ent_rows:
             row = self.ent_rows[self.ent_sel]
             if row["installed"]:
-                self.pkg_status = "%s already installed" % row["name"]
+                self.open_pkg_app(row)
                 return
             self.pkg_status = "installing %s..." % row["name"]
             self._dirty = True
@@ -199,7 +207,24 @@ class App:
                 "installed")
 
     def pkg_uninstall(self):
-        if self.pkg_busy or self.pkg_tab != 0 or not self.pkg_rows:
+        if self.pkg_busy:
+            return
+        if self.pkg_tab in (1, 2) and self.ent_rows:
+            row = self.ent_rows[self.ent_sel]
+            if not row["installed"]:
+                self.pkg_status = "%s is not installed" % row["name"]
+                return
+            if self.ent_confirm is not row:
+                self.ent_confirm = row
+                self.pkg_status = "Press X again to uninstall %s" % row["name"]
+                self._dirty = True
+                return
+            self.ent_confirm = None
+            self._pkg_worker(
+                lambda prog: self.pkg_mgr.entware_uninstall(
+                    row["id"], prog), "uninstalled")
+            return
+        if self.pkg_tab != 0 or not self.pkg_rows:
             return
         entry = self.pkg_rows[self.pkg_sel]
         if not entry["installed"]:
@@ -214,6 +239,64 @@ class App:
         self._pkg_worker(
             lambda prog: self.pkg_mgr.uninstall(entry),
             "uninstalled")
+
+    # -- Entware app screen --------------------------------------
+    def open_pkg_app(self, row):
+        self.pkg_app = row
+        self.pkg_app_info = self.pkg_mgr.entware_info(row["id"])
+        if not self.pkg_app_info.get("description"):
+            self.pkg_app_info["description"] = row.get(
+                "description", "")
+        self.pkg_app_sel = 0
+        self.screen_name = "pkgapp"
+        self.pkg_status = "%s %s installed - A opens an action" % (
+            row["name"], row.get("installed_version") or "")
+        self._dirty = True
+
+    def pkg_app_actions(self):
+        name = self.pkg_app["id"]
+        actions = list(toolgui.tool_actions(name))
+        actions += [
+            ("Run with arguments", "type args, live output", None),
+            ("Help", "--help / man text", "help"),
+            ("Uninstall", "opkg remove %s" % name, "uninstall"),
+        ]
+        return actions
+
+    def start_live(self, argv, title):
+        if self.live and not self.live.done:
+            self.live.stop()
+        self.live = toolgui.LiveRun(
+            argv, env=self.pkg_mgr.entware_env()).start()
+        self.live_title = title
+        self.screen_name = "toolrun"
+        self._dirty = True
+
+    def pkg_app_action(self):
+        label, desc, argv = self.pkg_app_actions()[self.pkg_app_sel]
+        name = self.pkg_app["id"]
+        binary = toolgui.binary_name(name)
+        if argv is None:
+            self.args_mode = True
+            self.args_text = ""
+            self.kb_row, self.kb_col = 1, 0
+            self.screen_name = "toolrun"
+            self.live = None
+            self.live_title = "%s - type arguments" % name
+        elif argv == "help":
+            self.start_live([binary, "--help"], "%s help" % name)
+        elif argv == "uninstall":
+            if self.ent_confirm is not self.pkg_app:
+                self.ent_confirm = self.pkg_app
+                self.pkg_status = "Press A again to uninstall %s" % name
+                return
+            self.ent_confirm = None
+            self.screen_name = "packages"
+            self._pkg_worker(
+                lambda prog: self.pkg_mgr.entware_uninstall(
+                    name, prog), "uninstalled")
+        else:
+            self.start_live(list(argv), label)
 
     def pkg_refresh(self):
         if self.pkg_busy:
@@ -246,6 +329,57 @@ class App:
                     self.press_key()
             elif idx == BTN_X:
                 self.command = self.command[:-1]
+        elif self.screen_name == "pkgapp":
+            if idx == BTN_B:
+                self.ent_confirm = None
+                self.screen_name = "packages"
+            elif idx == BTN_A:
+                self.pkg_app_action()
+        elif self.screen_name == "toolrun":
+            if self.args_mode:
+                if idx == BTN_B:
+                    self.args_mode = False
+                    self.screen_name = "pkgapp"
+                elif idx == BTN_A:
+                    label = KEY_ROWS[self.kb_row][self.kb_col]
+                    if label == "SPACE":
+                        self.args_text += " "
+                    elif label == "DEL":
+                        self.args_text = self.args_text[:-1]
+                    elif label == "HIST":
+                        if self.history:
+                            self.args_text = self.history[-1]
+                    elif label == "BACK":
+                        self.args_mode = False
+                        self.screen_name = "pkgapp"
+                    elif label == "RUN":
+                        self.args_mode = False
+                        binary = toolgui.binary_name(
+                            self.pkg_app["id"])
+                        cmd = (binary + " " +
+                               self.args_text).strip()
+                        if cmd not in self.history:
+                            self.history.append(cmd)
+                            self._save_history()
+                        import shlex as _shlex
+                        try:
+                            argv = _shlex.split(cmd)
+                        except ValueError:
+                            argv = [binary]
+                        # fixed binary, args only, no shell
+                        argv[0] = binary
+                        self.start_live(argv, cmd)
+                    else:
+                        self.args_text += label
+                elif idx == BTN_X:
+                    self.args_text = self.args_text[:-1]
+            elif idx == BTN_B:
+                if self.live and not self.live.done:
+                    self.live.stop()
+                self.screen_name = "pkgapp"
+            elif idx == BTN_X:
+                if self.live and not self.live.done:
+                    self.live.stop()
         elif self.screen_name == "packages":
             if self.ent_search_mode:
                 if idx == BTN_B:
@@ -308,6 +442,21 @@ class App:
             if dy:
                 self.quick_sel = (self.quick_sel + dy) % \
                     len(QUICK_COMMANDS)
+        elif self.screen_name == "pkgapp":
+            n = len(self.pkg_app_actions())
+            if dy:
+                self.pkg_app_sel = (self.pkg_app_sel + dy * 2) % n
+            if dx:
+                self.pkg_app_sel = (self.pkg_app_sel + dx) % n
+        elif self.screen_name == "toolrun" and self.args_mode:
+            if dy:
+                self.kb_row = max(0, min(len(KEY_ROWS) - 1,
+                                         self.kb_row + dy))
+                self.kb_col = min(self.kb_col,
+                                  len(KEY_ROWS[self.kb_row]) - 1)
+            if dx:
+                self.kb_col = (self.kb_col + dx) % len(
+                    KEY_ROWS[self.kb_row])
         elif self.screen_name == "packages":
             if self.ent_search_mode:
                 if dy:
@@ -461,8 +610,67 @@ class App:
                                  top=self.H - 150)
             ui.draw_status(self, self.pkg_status)
             ui.draw_footer(
-                self, "L1/R1 tab  D-pad choose  A install  "
+                self, "L1/R1 tab  D-pad choose  A install/open  "
                       "Y search/refresh  X uninstall  B back")
+        elif self.screen_name == "pkgapp":
+            info = self.pkg_app_info
+            ui.draw_header(self, toolgui.tool_title(
+                self.pkg_app["id"]))
+            bins = ", ".join(info.get("binaries") or ["-"])
+            ui.draw_lines(self, [
+                "%s  %s  %s" % (self.pkg_app["name"],
+                                info.get("version") or
+                                self.pkg_app.get(
+                                    "installed_version") or "",
+                                packages.human_size(
+                                    info.get("size"))),
+                info.get("description", ""),
+                "binaries: %s" % bins,
+            ], top=76, line_h=30)
+            tiles = [(a[0], a[1], None)
+                     for a in self.pkg_app_actions()]
+            ui.draw_tiles(self, tiles, self.pkg_app_sel, cols=2,
+                          top=176, tile_h=104, bottom=self.H - 96)
+            ui.draw_status(self, self.pkg_status)
+            ui.draw_footer(
+                self, "D-pad choose  A run/open  B back to "
+                      "packages  SELECT+START exit")
+        elif self.screen_name == "toolrun":
+            ui.draw_header(self, self.live_title)
+            if self.args_mode:
+                ui.draw_lines(self, [
+                    "Arguments for %s (own device/LAN only):"
+                    % self.pkg_app["id"],
+                    "$ %s %s_" % (toolgui.binary_name(
+                        self.pkg_app["id"]), self.args_text),
+                ], top=84, mono=True, line_h=30)
+                ui.draw_keyboard(self, KEY_ROWS, self.kb_row,
+                                 self.kb_col, top=372)
+                ui.draw_status(self, "RUN starts, HIST = last "
+                                     "command")
+                ui.draw_footer(
+                    self, "D-pad keys  A press  X delete  "
+                          "B back  SELECT+START exit")
+            else:
+                lines = self.live.lines[-17:] if self.live else []
+                ui.draw_lines(self, lines, top=76, mono=True,
+                              line_h=24)
+                state = "running... X/B stops" if self.live and \
+                    not self.live.done else \
+                    "done (exit %s)" % (self.live.returncode
+                                        if self.live else "?")
+                extra = ""
+                if self.live:
+                    pkts = toolgui.count_packets(self.live.lines)
+                    hosts = toolgui.hosts_from_nmap(self.live.lines)
+                    if pkts:
+                        extra = "  packets: %d" % pkts
+                    if hosts:
+                        extra = "  hosts: %d" % len(hosts)
+                ui.draw_status(self, state + extra)
+                ui.draw_footer(
+                    self, "B back to app  X stop  "
+                          "SELECT+START exit")
         else:
             ui.draw_header(self, "help")
             ui.draw_lines(self, [
@@ -501,6 +709,9 @@ class App:
             if BTN_SELECT in self.input.pressed and \
                     BTN_START in self.input.pressed:
                 return 0
+            if self.screen_name == "toolrun" and self.live and \
+                    not self.live.done:
+                self._dirty = True
             if self._dirty:
                 self.draw()
             clock.tick(20)
