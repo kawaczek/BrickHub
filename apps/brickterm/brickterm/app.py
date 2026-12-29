@@ -399,7 +399,6 @@ class App:
                  " BrickHub  [Polecane]  Wszystkie"
                  if self.pkg_tab == 1 else
                  " BrickHub  Polecane  [Wszystkie]"),
-                self.pkg_status,
             ], top=76, line_h=30)
             if self.pkg_tab == 0:
                 rows = []
@@ -419,16 +418,16 @@ class App:
                                  color))
                 if rows:
                     ui.draw_compact_rows(self, rows, self.pkg_sel,
-                                         top=150, row_h=42,
-                                         visible=11)
+                                         top=116, row_h=42,
+                                         visible=10)
                     sel = self.pkg_rows[self.pkg_sel]
                     ui.draw_lines(self, [sel.get("description", "")],
-                                  top=150 + 11 * 42 + 8, line_h=28)
+                                  top=544, line_h=28)
                 else:
                     ui.draw_lines(self, [
                         "No catalog cached. Press Y to refresh",
                         "(GitHub, then LAN mirror on leszy)."],
-                        top=180, line_h=34)
+                        top=150, line_h=34)
             else:
                 ok, status = self.pkg_mgr.entware_status()
                 ui.draw_lines(self, [
@@ -436,7 +435,7 @@ class App:
                     "Search: %s_   (%d packages, Y = search)"
                     % (self.ent_search, len(self.ent_rows)),
                     "A installs Entware first if needed."],
-                    top=140, line_h=28)
+                    top=112, line_h=28)
                 rows = []
                 for r in self.ent_rows:
                     state = "installed %s" % r["installed_version"] \
@@ -448,18 +447,19 @@ class App:
                 if self.ent_search_mode:
                     ui.draw_compact_rows(
                         self, rows, self.ent_sel,
-                        top=238, row_h=34, visible=3)
+                        top=204, row_h=34, visible=2)
                     ui.draw_keyboard(self, KEY_ROWS,
                                      self.kb_row, self.kb_col,
-                                     top=360)
+                                     top=284, key_h=52, gap=6)
                 else:
                     ui.draw_compact_rows(
                         self, rows, self.ent_sel,
-                        top=238, row_h=38, visible=10)
+                        top=204, row_h=38, visible=10)
             if self.pkg_busy:
                 ui.draw_progress(self, self.pkg_progress,
                                  self.pkg_note or "working...",
-                                 top=self.H - 120)
+                                 top=self.H - 150)
+            ui.draw_status(self, self.pkg_status)
             ui.draw_footer(
                 self, "L1/R1 tab  D-pad choose  A install  "
                       "Y search/refresh  X uninstall  B back")

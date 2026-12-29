@@ -173,7 +173,7 @@ APPS = [
                  "not yet verified on hardware.",
     },
     {
-        "id": "brickterm", "name": "BrickTerm", "version": "0.3.0",
+        "id": "brickterm", "name": "BrickTerm", "version": "0.3.1",
         "description": "Diagnostic terminal + package GUI: "
                        "install/update/uninstall, Entware tools",
         "install_dir": "brickterm", "launcher_name": "BrickTerm.sh",
@@ -181,7 +181,7 @@ APPS = [
         "source": os.path.join(ROOT, "apps", "brickterm"),
         "include": ["brickterm.py", "brickterm", "README.md"],
         "keep": ["history.json"],
-        "notes": "0.3.0: Entware A installs Entware itself "
+        "notes": "0.3.1: package status moved to a reserved band above footer hints, lists/progress/keyboard no longer overlap it. 0.3.0: Entware A installs Entware itself "
                  "(ext4 loop image on /opt) then the package; "
                  "full Entware catalogue with on-screen search, "
                  "attack tools excluded; errors stay on screen. "

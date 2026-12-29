@@ -57,7 +57,7 @@ def main():
          "installed": False, "installed_version": None,
          "update_available": False},
     ]
-    app.pkg_status = "catalog: cache (36 apps)  Entware not installed"
+    app.pkg_status = "catalog: GitHub (36 apps)  Entware not installed"
     app.pkg_busy = True
     app.pkg_progress = 0.62
     app.pkg_note = "downloading BrickSDR 2.7 MB"
@@ -70,6 +70,14 @@ def main():
     shots.append("packages-entware")
     pygame.image.save(screen, os.path.join(
         out_dir, "packages-entware.png"))
+    app.pkg_tab = 2
+    app.ent_search_mode = True
+    app.ent_search = "nmap"
+    app.draw()
+    shots.append("packages-search")
+    pygame.image.save(screen, os.path.join(
+        out_dir, "packages-search.png"))
+    app.ent_search_mode = False
     app.pkg_tab = 0
     app.open_tile(3)
     app.draw()

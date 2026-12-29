@@ -8,7 +8,7 @@ if SELFTEST:
     os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
 
 APP_NAME = "BrickTerm"
-APP_VERSION = "0.3.0"
+APP_VERSION = "0.3.1"
 APP_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HISTORY_PATH = os.environ.get("BRICKTERM_HISTORY") or os.path.join(
     APP_DIR, "history.json")

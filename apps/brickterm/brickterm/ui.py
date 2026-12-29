@@ -251,11 +251,29 @@ def draw_compact_rows(app, rows, selected, top=150, row_h=46,
     return y
 
 
-def draw_keyboard(app, rows, sel_row, sel_col, top=250):
+def draw_status(app, text):
+    """Reserved status band directly above footer hints.
+
+    Packages content must end above H-86; this band is never
+    shared with lists, descriptions, progress or keyboard.
+    """
+    s, f = app.screen, app.fonts
+    top = app.H - 86
+    pygame.draw.rect(s, PANEL, (0, top, app.W, 40))
+    pygame.draw.line(s, BORDER, (0, top), (app.W, top), 1)
+    color = RED if str(text).startswith("ERROR") else GREEN
+    surf, _ = fit_text([f.md, f.sm, f.mono_sm], str(text),
+                       app.W - 40, color)
+    s.blit(surf, (20, top + 7))
+    return top
+
+
+def draw_keyboard(app, rows, sel_row, sel_col, top=250,
+                  key_h=62, gap=8):
     """On-screen keyboard. rows: list of lists of key labels;
     the last row holds wide special keys (SPACE/DEL/Aa/OK/BACK)."""
     s, f = app.screen, app.fonts
-    left, gap, key_h = 40, 8, 62
+    left = 40
     y = top
     for r, row in enumerate(rows):
         if r == len(rows) - 1:  # special keys share the width
