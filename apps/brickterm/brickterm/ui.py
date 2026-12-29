@@ -185,7 +185,7 @@ def draw_tiles(app, items, selected, cols=2, top=96, tile_h=240,
             ly += 34
         dy = ly + 6
         for line in _wrap(f.sm, desc, x + tile_w - tx - 18, 3):
-            if dy + 22 > y + tile_h - 48:
+            if dy + 22 > y + tile_h - 8:
                 break
             s.blit(f.sm.render(line, True, desc_color), (tx, dy))
             dy += 24

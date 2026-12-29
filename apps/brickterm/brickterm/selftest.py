@@ -78,6 +78,29 @@ def main():
     pygame.image.save(screen, os.path.join(
         out_dir, "packages-search.png"))
     app.ent_search_mode = False
+    app.pkg_tab = 1
+    app.open_pkg_app({"id": "nmap", "name": "nmap",
+                      "description": "scan your own LAN",
+                      "installed": True,
+                      "installed_version": "7.95"})
+    app.pkg_app_info = {"version": "7.95", "size": 5242880,
+                        "description": "scan your own LAN, open ports",
+                        "binaries": ["/opt/bin/nmap"]}
+    app.pkg_status = "nmap 7.95 installed - A opens an action"
+    app.draw()
+    shots.append("pkgapp-nmap")
+    pygame.image.save(screen, os.path.join(out_dir, "pkgapp-nmap.png"))
+    app.start_live(["echo", "Nmap scan report for 192.168.1.205"],
+                   "Scan home LAN")
+    import time as _t
+    for _ in range(30):
+        if app.live.done:
+            break
+        _t.sleep(0.1)
+    app.draw()
+    shots.append("toolrun")
+    pygame.image.save(screen, os.path.join(out_dir, "toolrun.png"))
+    app.screen_name = "packages"
     app.pkg_tab = 0
     app.open_tile(3)
     app.draw()
